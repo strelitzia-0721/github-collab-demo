@@ -1,0 +1,14 @@
+{
+  "name": "office-desk",
+  "build": { "dockerfile": "Dockerfile" },
+  "forwardPorts": [8080, 9000, 5666],
+  "portsAttributes": {
+    "8080": { "label": "Easy!Appointments 前台/后台", "onAutoForward": "notify" },
+    "9000": { "label": "办公台门户", "onAutoForward": "notify" },
+    "5666": { "label": "Vben 管理台", "onAutoForward": "notify" }
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postStartCommand": "bash .devcontainer/start.sh",
+  "remoteUser": "vscode",
+  "hostRequirements": { "cpus": 2, "memory": "8gb", "storage": "32gb" }
+}

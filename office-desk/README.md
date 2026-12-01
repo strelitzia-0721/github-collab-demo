@@ -55,3 +55,22 @@ start-all.cmd
 - 代理层注入 EA 的 `api_token`，浏览器不接触 token；Vben 登录使用单独的 HMAC token。
 - 后端新增 `POST /api/v1/auth/login`、`GET /api/v1/auth/me` 两个接口（`application/controllers/api/v1/Auth_api_v1.php`）。
 - 配置样例见 `backend/config.example.php`，真实 `config.php` 与 `.env.development.local` 已被 `.gitignore` 排除。
+## 云端开发（GitHub Codespaces）
+
+不想在本机装环境，可以直接在浏览器里跑：
+
+1. 仓库页 → **Code → Codespaces → Create codespace on main**（或点 `<> Code` 旁边的加号）；
+2. 首次创建约 5–8 分钟（自动装 PHP 8.3 + MariaDB + Node 22 + pnpm，并初始化数据库）；
+3. 完成后容器自动启动三个服务，端口会自动转发：
+   - `8080` → Easy!Appointments（前台/后台）
+   - `9000` → 办公台门户 + 手机预约页
+   - `5666` → Vben 管理台
+
+手动重启服务：
+
+```bash
+bash .devcontainer/start.sh     # 拉起 MySQL + 三个服务
+tail -f /tmp/ea-backend.log     # 看后端日志
+```
+
+> 注意：Codespaces 使用免费额度（约 120 核·小时/月），不用时记得 Stop codespace；容器内的数据库是独立的，与本地数据不互通。
