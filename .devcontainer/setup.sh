@@ -18,7 +18,7 @@ class Config
     const LANGUAGE = 'chinese';
     const DEBUG_MODE = true;
 
-    const DB_HOST = '127.0.0.1';
+    const DB_HOST = 'localhost';
     const DB_NAME = '${DB_NAME}';
     const DB_USERNAME = '${DB_USER}';
     const DB_PASSWORD = '${DB_PASS}';
@@ -61,7 +61,7 @@ sudo mysql -e "GRANT ALL PRIVILEGES ON ${DB_NAME}.* TO '${DB_USER}'@'localhost';
 sudo mysql -e "FLUSH PRIVILEGES;" 2>/dev/null || true
 
 echo "==> [4/5] 初始化 Easy!Appointments"
-if mysql -u"${DB_USER}" -p"${DB_PASS}" -h 127.0.0.1 -e "USE ${DB_NAME}; SELECT 1 FROM ea_users LIMIT 1;" >/dev/null 2>&1; then
+if mysql -u"${DB_USER}" -p"${DB_PASS}" -h localhost -e "USE ${DB_NAME}; SELECT 1 FROM ea_users LIMIT 1;" >/dev/null 2>&1; then
   echo "    已有数据，跳过"
 else
   (cd "$APP/backend" && php index.php console install) || echo "    ⚠️ 初始化失败，稍后可手动执行 php index.php console install"
@@ -71,9 +71,9 @@ echo "==> [5/5] 生成 EA API Token 并安装管理台依赖"
 TOKEN_FILE="$APP/admin/apps/web-antd/.env.development.local"
 if [ ! -f "$TOKEN_FILE" ]; then
   TOKEN="$(php -r 'echo bin2hex(random_bytes(20));')"
-  mysql -u"${DB_USER}" -p"${DB_PASS}" -h 127.0.0.1 "${DB_NAME}" \
+  mysql -u"${DB_USER}" -p"${DB_PASS}" -h localhost "${DB_NAME}" \
     -e "INSERT INTO ea_settings (name, value) VALUES ('api_token', '${TOKEN}') ON DUPLICATE KEY UPDATE value='${TOKEN}';" 2>/dev/null \
-    || mysql -u"${DB_USER}" -p"${DB_PASS}" -h 127.0.0.1 "${DB_NAME}" \
+    || mysql -u"${DB_USER}" -p"${DB_PASS}" -h localhost "${DB_NAME}" \
        -e "UPDATE ea_settings SET value='${TOKEN}' WHERE name='api_token';" 2>/dev/null
   printf 'EA_API_TOKEN=%s\n' "${TOKEN}" > "$TOKEN_FILE"
   echo "    已写入 .env.development.local"
