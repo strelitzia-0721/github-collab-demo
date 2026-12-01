@@ -26,8 +26,8 @@ RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
     && npm install -g pnpm@11.16.0 \
     && rm -rf /var/lib/apt/lists/*
 
-# MariaDB 运行目录
-RUN mkdir -p /var/run/mysqld && chown -R vscode:vscode /var/run/mysqld
+# MariaDB 运行目录必须属于 mysql 用户，否则 socket 创建失败
+RUN mkdir -p /run/mysqld && chown mysql:mysql /run/mysqld && chmod 755 /run/mysqld
 
 # PHP 时区
 RUN sed -i 's/^;date.timezone.*/date.timezone = Asia\/Shanghai/' /etc/php/8.3/cli/php.ini || true
