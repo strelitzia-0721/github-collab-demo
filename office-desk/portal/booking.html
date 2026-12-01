@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>员工预约</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+         background:#f4f6fa; color:#1f2329; }
+  header { background:#2563eb; color:#fff; padding:20px 18px; border-radius:0 0 20px 20px; }
+  header h1 { margin:0; font-size:20px; font-weight:600; }
+  header p { margin:6px 0 0; font-size:12px; opacity:.85; }
+  main { padding:16px; }
+  .section { background:#fff; border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  .section h2 { margin:0 0 12px; font-size:15px; color:#374151; }
+  .svc { display:flex; justify-content:space-between; align-items:center; padding:12px;
+         border:1px solid #e5e7eb; border-radius:10px; margin-bottom:10px; background:#fafbfc; }
+  .svc.on { border-color:#2563eb; background:#eff6ff; }
+  .svc .name { font-size:15px; }
+  .svc .meta { font-size:12px; color:#6b7280; }
+  label { display:block; font-size:13px; color:#4b5563; margin:10px 0 6px; }
+  input { width:100%; padding:11px 12px; font-size:15px; border:1px solid #d1d5db; border-radius:10px; background:#fff; }
+  button { width:100%; margin-top:16px; padding:14px; font-size:16px; color:#fff; background:#2563eb;
+           border:0; border-radius:12px; }
+  button:disabled { background:#9ca3af; }
+  .msg { margin-top:12px; font-size:14px; line-height:1.6; }
+  .ok { color:#059669; } .err { color:#dc2626; }
+  .back { display:inline-block; margin-top:6px; font-size:13px; color:#2563eb; text-decoration:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>员工预约</h1>
+  <p>选择会议室 / 设备 / 面谈，提交后即可在管理台看到</p>
+</header>
+<main>
+  <div class="section">
+    <h2>1. 选择服务项目</h2>
+    <div id="services">加载中…</div>
+  </div>
+
+  <div class="section">
+    <h2>2. 填写预约信息</h2>
+    <label>日期</label>
+    <input id="date" type="date" />
+    <label>开始时间</label>
+    <input id="time" type="time" value="10:00" />
+    <label>姓名</label>
+    <input id="name" placeholder="张三" />
+    <label>邮箱</label>
+    <input id="email" placeholder="zhangsan@example.com" />
+    <button id="submit" disabled>提交预约</button>
+    <div id="msg" class="msg"></div>
+  </div>
+
+  <a class="back" href="http://localhost:9000/">← 返回办公台</a>
+</main>
+
+<script>
+let services = [];
+let selected = null;
+
+function api(path, options) {
+  return fetch('/ea-api/v1' + path, options).then(async (res) => {
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+    if (!res.ok) throw new Error((data && data.message) || ('HTTP ' + res.status));
+    return data;
+  });
+}
+
+function renderServices() {
+  const box = document.getElementById('services');
+  if (!services.length) { box.textContent = '没有可预约的服务项目'; return; }
+  box.innerHTML = services.map((s) =>
+    `<div class="svc" data-id="${s.id}">
+       <div><div class="name">${s.name}</div><div class="meta">${s.duration} 分钟 · ${s.location || ''}</div></div>
+       <div class="meta">${s.price > 0 ? s.price + ' 元' : '免费'}</div>
+     </div>`).join('');
+
+  box.querySelectorAll('.svc').forEach((el) => {
+    el.addEventListener('click', () => {
+      selected = services.find((s) => String(s.id) === el.dataset.id);
+      box.querySelectorAll('.svc').forEach((n) => n.classList.remove('on'));
+      el.classList.add('on');
+      document.getElementById('submit').disabled = false;
+    });
+  });
+}
+
+function pad(n) { return String(n).padStart(2, '0'); }
+
+async function submit() {
+  const msg = document.getElementById('msg');
+  const btn = document.getElementById('submit');
+  const date = document.getElementById('date').value;
+  const time = document.getElementById('time').value || '10:00';
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+
+  if (!selected) return;
+  if (!date || !name || !email) { msg.className = 'msg err'; msg.textContent = '请填写日期、姓名和邮箱'; return; }
+
+  btn.disabled = true; msg.className = 'msg'; msg.textContent = '提交中…';
+
+  try {
+    const providers = await api('/providers');
+    if (!providers.length) throw new Error('还没有服务人员，请先在 EA 后台添加');
+    const provider = providers[0];
+
+    const customer = await api('/customers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ firstName: name, lastName: '', email, phone: '', address: '', city: '', state: '', zip: '', notes: '', timezone: 'Asia/Shanghai', language: 'chinese' }),
+    });
+
+    const start = date + ' ' + time + ':00';
+    const endMinutes = new Date(date + 'T' + time + ':00').getTime() + selected.duration * 60000;
+    const endDate = new Date(endMinutes);
+    const end = `${endDate.getFullYear()}-${pad(endDate.getMonth() + 1)}-${pad(endDate.getDate())} ${pad(endDate.getHours())}:${pad(endDate.getMinutes())}:00`;
+
+    const appointment = await api('/appointments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        serviceId: selected.id,
+        providerId: provider.id,
+        customerId: customer.id,
+        start,
+        end,
+        status: 'Booked',
+        notes: '手机端提交',
+      }),
+    });
+
+    msg.className = 'msg ok';
+    msg.innerHTML = `预约成功！<br>${selected.name} · ${start} - ${end.slice(11, 16)}<br>预约编号 #${appointment.id}`;
+    document.getElementById('name').value = '';
+  } catch (e) {
+    msg.className = 'msg err';
+    msg.textContent = '提交失败：' + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+api('/services')
+  .then((list) => { services = list; renderServices(); })
+  .catch((e) => { document.getElementById('services').textContent = '加载失败：' + e.message; });
+
+document.getElementById('submit').addEventListener('click', submit);
+const today = new Date();
+document.getElementById('date').value = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate() + 1)}`;
+</script>
+</body>
+</html>

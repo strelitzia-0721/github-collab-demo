@@ -1,0 +1,203 @@
+<!-- ## uni.onNetworkStatusChange(callback) @onnetworkstatuschange -->
+
+::: sourceCode
+## uni.onNetworkStatusChange(listener) @onnetworkstatuschange
+
+> issues: https://issues.dcloud.net.cn/?mid=api.network.networkStatusChange.onNetworkStatusChange
+
+
+> 源码: https://github.com/dcloudio/uni-app/tree/uni-app-x-alpha/src/uni_modules/uni-getNetworkType
+
+:::
+
+监听网络状态变化
+
+
+### onNetworkStatusChange 兼容性 <Help /> 
+Web: 4.0; 微信小程序: 4.41; 支付宝小程序: 5.31; Android: 4.81; iOS: 4.81; HarmonyOS: 4.61
+
+
+### 参数 
+
+| 名称 | 类型 | 必填 |
+| :- | :- | :- |
+| listener | (result: [OnNetworkStatusChangeCallbackResult](#onnetworkstatuschangecallbackresult-values)) => void | 是 | 
+
+### OnNetworkStatusChangeCallbackResult 的属性值 @onnetworkstatuschangecallbackresult-values 
+
+| 名称 | 类型 | 必备 | 兼容性 | 描述 |
+| :- | :- | :- |  :-: | :- |
+| isConnected | boolean | 是 | Web: 4.0; 微信小程序: 4.41; 支付宝小程序: 5.31; Android: 4.81; iOS: 4.81; HarmonyOS: 4.61 | 当前是否有网络连接<br/> |
+| networkType | string | 是 | Web: 4.0; 微信小程序: 4.41; 支付宝小程序: 5.31; Android: 4.81; iOS: 4.81; HarmonyOS: 4.61 | 网络类型(wifi、2g、3g、4g、5g、unknown、none)<br/> |
+
+
+### 返回值 
+
+| 类型 |
+| :- |
+| number |
+ 
+
+
+<!-- UTSAPIJSON.onNetworkStatusChange.example -->
+
+
+
+### 注意
+
+<md-hperm permissions="ohos.permission.GET_NETWORK_INFO" />
+
+<!-- ## uni.offNetworkStatusChange(callback) @offnetworkstatuschange -->
+
+::: sourceCode
+## uni.offNetworkStatusChange(listener?) @offnetworkstatuschange
+
+> issues: https://issues.dcloud.net.cn/?mid=api.network.networkStatusChange.offNetworkStatusChange
+
+
+> 源码: https://github.com/dcloudio/uni-app/tree/uni-app-x-alpha/src/uni_modules/uni-getNetworkType
+
+:::
+
+取消监听网络状态变化
+
+
+### offNetworkStatusChange 兼容性 <Help /> 
+Web: 4.0; 微信小程序: 4.41; 支付宝小程序: 5.31; Android: 4.81; iOS: 4.81; HarmonyOS: 4.61
+
+
+### 参数 
+
+| 名称 | 类型 | 必填 |
+| :- | :- | :- |
+| listener | number \| (result: **OnNetworkStatusChangeCallbackResult**) => void | 否 |
+
+#### listener 的属性描述
+
+| 名称 | 类型 | 必备 | 兼容性 | 描述 |
+| :- | :- | :- |  :-: | :- |
+| isConnected | boolean | 是 | Web: 4.0; 微信小程序: 4.41; 支付宝小程序: 5.31; Android: 4.81; iOS: 4.81; HarmonyOS: 4.61 | 当前是否有网络连接<br/> |
+| networkType | string | 是 | Web: 4.0; 微信小程序: 4.41; 支付宝小程序: 5.31; Android: 4.81; iOS: 4.81; HarmonyOS: 4.61 | 网络类型(wifi、2g、3g、4g、5g、unknown、none)<br/> | 
+
+
+
+
+<!-- UTSAPIJSON.offNetworkStatusChange.example -->
+
+
+
+## 示例
+
+示例为[hello uni-app x alpha分支](https://gitcode.com/dcloud/hello-uni-app-x/blob/prod_alpha/pages/API/network-status-change/network-status-change.uvue)，与最新HBuilderX Alpha版同步。与最新正式版同步的master分支示例[另见](https://gitcode.com/dcloud/hello-uni-app-x/blob/master//pages/API/network-status-change/network-status-change.uvue) 
+::: preview https://hellouniappx.dcloud.net.cn/web/#/pages/API/network-status-change/network-status-change
+
+> appRedirect https://hellouniappx.dcloud.net.cn/appredirect.html?path=pages/API/network-status-change/network-status-change
+
+>示例
+```vue
+<template>
+  <view class="network-page">
+  <page-head title="networkStatusChange"></page-head>
+  <view class="uni-list-cell-padding status-box">
+    <text class="uni-title-text">网络状态</text>
+    <view class="uni-row uni-common-mt">
+      <text class="uni-hello-text">是否连接：</text>
+      <text class="status-value">{{ isConnected ? '已连接' : '未连接' }}</text>
+    </view>
+    <view class="uni-row uni-common-mt">
+      <text class="uni-hello-text">网络类型：</text>
+      <text class="status-value">{{ networkType }}</text>
+    </view>
+    <view class="uni-row uni-common-mt">
+      <text class="uni-hello-text">监听状态：</text>
+      <text class="status-value">{{ listenStatus }}</text>
+    </view>
+  </view>
+  <view class="uni-list-cell-padding uni-common-mt">
+    <button type="primary" @click="startListen">开始监听</button>
+    <button type="default" class="uni-common-mt" @click="stopListen">停止监听</button>
+  </view>
+  </view>
+</template>
+
+<script lang="ts" setup>
+  const isConnected = ref(false)
+  const networkType = ref('unknown')
+  const listenStatus = ref('未监听')
+  const networkCallback = ref<((result : OnNetworkStatusChangeCallbackResult) => void) | null>(null)
+  // 获取当前网络状态
+  const getCurrentNetworkStatus = () => {
+    uni.getNetworkType({
+      success: (res) => {
+        networkType.value = res.networkType
+        isConnected.value = res.networkType != 'none'
+      },
+      fail: () => {
+        console.log('获取网络状态失败')
+        networkType.value = 'unknown'
+        isConnected.value = false
+      }
+    })
+  }
+  // 开始监听
+  const startListen = () => {
+    if (networkCallback.value != null) {
+      listenStatus.value = '正在监听'
+      return
+    }
+    networkCallback.value = (result : OnNetworkStatusChangeCallbackResult) => {
+      console.log('网络状态: ', result);
+      isConnected.value = result.isConnected
+      networkType.value = result.networkType
+      if (!result.isConnected) {
+        networkType.value = 'none'
+      }
+    }
+    uni.onNetworkStatusChange(networkCallback.value)
+    // console.log('开始监听网络状态')
+    listenStatus.value = '正在监听'
+  }
+  // 停止监听
+  const stopListen = () => {
+    if (networkCallback.value == null) {
+      listenStatus.value = '未监听'
+      return
+    }
+    uni.offNetworkStatusChange(networkCallback.value)
+    networkCallback.value = null
+    // console.log('停止监听网络状态')
+    listenStatus.value = '停止监听'
+  }
+
+  onLoad(() => {
+    getCurrentNetworkStatus()
+  })
+  onUnload(() => {
+    stopListen()
+  })
+</script>
+
+<style>
+  .status-box {
+    background-color: var(--list-background-color, #ffffff);
+    margin: 0 20px;
+  }
+
+  .status-value {
+    color: var(--text-color, #333333);
+  }
+</style>
+
+```
+
+:::
+
+## 通用类型
+
+
+### GeneralCallbackResult @generalcallbackresult-values 
+
+| 名称 | 类型 | 必备 | 描述 |
+| :- | :- | :- | :- |
+| errMsg | string | 是 | 错误信息 |
+

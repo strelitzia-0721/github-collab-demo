@@ -1,0 +1,14 @@
+{
+  "name": "uni-app-x",
+  "version": "0.0.1",
+  "scripts": {
+    "subtree:pull:hello-uni-app-x": "git subtree pull --prefix=src git@gitcode.com:dcloud/hello-uni-app-x.git alpha --squash -m 'chore: pull hello-uni-app-x'",
+    "subtree:pull:hello-uts": "git subtree pull --prefix=examples/hello-uts https://github.com/dcloudio/hello-uts alpha --squash -m 'chore: update hello-uts'",
+    "subtree:pull:hello-uvue": "git subtree pull --prefix=examples/hello-uvue https://github.com/dcloudio/hello-uvue alpha --squash -m 'chore: update hello-uvue'"
+  },
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "license": "Apache-2.0"
+}

@@ -1,0 +1,1 @@
+CSS 变量文档已经移至[新地址](./function.md#var)

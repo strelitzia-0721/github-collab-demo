@@ -1,0 +1,243 @@
+::: sourceCode
+## uni.createIntersectionObserver(component, options?) @createintersectionobserver
+
+> issues: https://issues.dcloud.net.cn/?mid=api.ui.createIntersectionObserver
+
+
+> 源码: https://github.com/dcloudio/uni-app/tree/uni-app-x-alpha/src/uni_modules/uni-createIntersectionObserver
+
+:::
+
+创建并返回一个 IntersectionObserver 对象实例
+
+
+### createIntersectionObserver 兼容性 <Help /> 
+<CompatibilityTable mode="table" table='{"headers":[{"title":"Web"},{"title":"微信小程序","href":"https://developers.weixin.qq.com/miniprogram/dev/api/wxml/IntersectionObserver.html"},{"title":"支付宝小程序","href":"https://open.alipay.com/portal/zhichi/search?keyword=createIntersectionObserver&amp;pageIndex=1&amp;pageSize=10&amp;source=doc_top&amp;type=all"},{"title":"Android"},{"title":"iOS"},{"title":"HarmonyOS"}],"rows":[["4.0","4.41","5.31","&lt;a style=\"color:unset;\" href=\"https://vote.dcloud.net.cn/#/?name=uni-app%20x\"&gt;x&lt;/a&gt;","&lt;a style=\"color:unset;\" href=\"https://vote.dcloud.net.cn/#/?name=uni-app%20x\"&gt;x&lt;/a&gt;","&lt;a style=\"color:unset;\" href=\"https://vote.dcloud.net.cn/#/?name=uni-app%20x\"&gt;x&lt;/a&gt;"]],"status":"PARTIALLY_SUPPORTED"}' />
+
+
+### 参数 
+
+| 名称 | 类型 | 必填 | 兼容性 |
+| :- | :- | :- |  :-: |
+| component | any | 是 | Android: x; iOS: x; HarmonyOS: x |
+| options | **CreateIntersectionObserverOptions** | 否 | Android: x; iOS: x; HarmonyOS: x |
+
+#### options 的属性描述
+
+| 名称 | 类型 | 必备 | 兼容性 | 描述 |
+| :- | :- | :- |  :-: | :- |
+| thresholds | Array&lt;any&gt; | 否 | Android: x; iOS: x; HarmonyOS: x | 所有阈值 |
+| initialRatio | number | 否 | Android: x; iOS: x; HarmonyOS: x | 初始的相交比例 |
+| observeAll | boolean | 否 | Android: x; iOS: x; HarmonyOS: x | 是否同时观测多个参照节点（而非一个） |
+| nativeMode | boolean | 否 | 微信小程序: 4.41; Android: x; iOS: x; HarmonyOS: x | 需要基础库： `3.5.7`<br/><br/>是否使用原生观察器模式。<br/> | 
+
+
+### 返回值 
+
+| 类型 |
+| :- |
+| [IntersectionObserver](#intersectionobserver-values) |
+
+#### IntersectionObserver 的方法 @intersectionobserver-values 
+
+#### relativeTo(selector: string, margins?: any): IntersectionObserver; @relativeto
+relativeTo
+使用选择器指定一个节点，作为参照区域之一
+##### relativeTo 兼容性 <Help /> 
+Android: x; iOS: x; HarmonyOS: x
+
+##### 参数 
+
+| 名称 | 类型 | 必填 | 兼容性 |
+| :- | :- | :- |  :-: |
+| selector | string | 是 | Android: x; iOS: x; HarmonyOS: x |
+| margins | any | 否 | Android: x; iOS: x; HarmonyOS: x | 
+
+
+##### 返回值 
+
+| 类型 |
+| :- |
+| IntersectionObserver |
+ 
+
+#### relativeToViewport(margins?: any): IntersectionObserver; @relativetoviewport
+relativeToViewport
+指定页面显示区域作为参照区域之一
+##### relativeToViewport 兼容性 <Help /> 
+Android: x; iOS: x; HarmonyOS: x
+
+##### 参数 
+
+| 名称 | 类型 | 必填 | 兼容性 |
+| :- | :- | :- |  :-: |
+| margins | any | 否 | Android: x; iOS: x; HarmonyOS: x | 
+
+
+##### 返回值 
+
+| 类型 |
+| :- |
+| IntersectionObserver |
+ 
+
+#### observe(targetSelector: string, callback: ObserveCallback): void; @observe
+observe
+指定目标节点并开始监听相交状态变化情况
+##### observe 兼容性 <Help /> 
+Android: x; iOS: x; HarmonyOS: x
+
+##### 参数 
+
+| 名称 | 类型 | 必填 | 兼容性 |
+| :- | :- | :- |  :-: |
+| targetSelector | string | 是 | Android: x; iOS: x; HarmonyOS: x |
+| callback | (result: [ObserveResult](#observeresult-values)) => void | 是 | Android: x; iOS: x; HarmonyOS: x | 
+
+##### ObserveResult 的属性值 @observeresult-values 
+
+| 名称 | 类型 | 必备 | 兼容性 | 描述 |
+| :- | :- | :- |  :-: | :- |
+| intersectionRatio | number | 是 | Android: x; iOS: x; HarmonyOS: x | 相交比例 |
+| intersectionRect | any | 是 | Android: x; iOS: x; HarmonyOS: x | 相交区域的边界 |
+| boundingClientRect | **ObserveNodeRect** | 是 | Android: x; iOS: x; HarmonyOS: x | 目标节点布局区域的边界 |
+| relativeRect | **ObserveNodeRect** | 是 | Android: x; iOS: x; HarmonyOS: x | 参照区域的边界 |
+| time | number | 是 | Android: x; iOS: x; HarmonyOS: x | 相交检测时的时间戳 |
+
+#### boundingClientRect 的属性描述
+
+| 名称 | 类型 | 必备 | 兼容性 | 描述 |
+| :- | :- | :- |  :-: | :- |
+| left | number | 是 | Android: x; iOS: x; HarmonyOS: x | left |
+| right | number | 是 | Android: x; iOS: x; HarmonyOS: x | right |
+| top | number | 是 | Android: x; iOS: x; HarmonyOS: x | top |
+| bottom | number | 是 | Android: x; iOS: x; HarmonyOS: x | bottom |
+
+#### relativeRect 的属性描述
+
+| 名称 | 类型 | 必备 | 兼容性 | 描述 |
+| :- | :- | :- |  :-: | :- |
+| left | number | 是 | Android: x; iOS: x; HarmonyOS: x | left |
+| right | number | 是 | Android: x; iOS: x; HarmonyOS: x | right |
+| top | number | 是 | Android: x; iOS: x; HarmonyOS: x | top |
+| bottom | number | 是 | Android: x; iOS: x; HarmonyOS: x | bottom |
+
+
+
+#### disconnect(): void; @disconnect
+disconnect
+停止监听
+##### disconnect 兼容性 <Help /> 
+Android: x; iOS: x; HarmonyOS: x
+
+
+
+ 
+
+
+### 示例
+
+示例为[hello uni-app x alpha分支](https://gitcode.com/dcloud/hello-uni-app-x/blob/prod_alpha/pages/API/create-intersection-observer/create-intersection-observer.uvue)，与最新HBuilderX Alpha版同步。与最新正式版同步的master分支示例[另见](https://gitcode.com/dcloud/hello-uni-app-x/blob/master//pages/API/create-intersection-observer/create-intersection-observer.uvue) 
+::: preview https://hellouniappx.dcloud.net.cn/web/#/pages/API/create-intersection-observer/create-intersection-observer
+
+>示例
+```vue
+<template>
+	<view class="observer-page">
+		<page-head :title="data.title"></page-head>
+		<view class="uni-padding-wrap uni-common-mt">
+			<view class="uni-title uni-common-mt">
+				{{data.appear ? '小球出现' : '小球消失'}}
+			</view>
+			<scroll-view class="scroll-view" :scrollTop="data.scrollTop">
+				<view class="scroll-area">
+					<text class="notice">向下滚动让小球出现</text>
+					<view class="ball"></view>
+				</view>
+			</scroll-view>
+		</view>
+	</view>
+</template>
+<script setup lang="ts">
+  let observer: IntersectionObserver | null = null;
+
+  type DataType = {
+    appear: boolean;
+    title: string;
+    testRes: ObserveResult | null;
+    scrollTop: number;
+  }
+
+  const data = reactive({
+    appear: false,
+    title: 'intersectionObserver',
+    testRes: null,
+    scrollTop: 0
+  } as DataType)
+
+  onReady(() => {
+    observer = uni.createIntersectionObserver(getCurrentInstance()!.proxy!, {});
+    observer.relativeTo('.scroll-view').observe('.ball', (res: ObserveResult) => {
+      data.testRes = res;
+      if (res.intersectionRatio > 0 && !data.appear) {
+        data.appear = true;
+      } else if (res.intersectionRatio <= 0 && data.appear) {
+        data.appear = false;
+      }
+    })
+  })
+
+  onUnload(() => {
+    if (observer) {
+      observer.disconnect()
+    }
+  })
+
+  defineExpose({
+    data
+  })
+</script>
+<style>
+	.scroll-view {
+		height: 200px;
+		background-color: var(--list-background-color, #fff);
+		border: 1px solid var(--border-color, #ccc);
+		box-sizing: border-box;
+	}
+
+	.scroll-area {
+		height: 650px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.notice {
+		margin-top: 75px;
+		margin:75px 0 200px 0;
+		color: var(--text-color, #333333);
+	}
+
+	.ball {
+		width: 100px;
+		height: 100px;
+		background: #4cd964;
+		border-radius: 100px;
+	}
+</style>
+
+```
+
+:::
+
+
+
+## 通用类型
+
+
+### GeneralCallbackResult @generalcallbackresult-values 
+
+| 名称 | 类型 | 必备 | 描述 |
+| :- | :- | :- | :- |
+| errMsg | string | 是 | 错误信息 |
+

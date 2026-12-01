@@ -1,0 +1,11 @@
+<template>
+  <view style="flex: 1;">
+    <web-view :src="url"></web-view>
+  </view>
+</template>
+
+<script setup lang="uts">
+  import { ref } from 'vue'
+
+  const url = ref('http://localhost:9000/booking.html')
+</script>

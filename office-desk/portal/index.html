@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>办公台 · Office Desk</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+         background: #0f1115; color: #e8eaed; min-height: 100vh; }
+  header { padding: 36px 32px 12px; }
+  h1 { margin:0; font-size: 30px; letter-spacing: 1px; }
+  .sub { color:#9aa0a6; margin-top:8px; font-size:14px; }
+  .grid { display:grid; gap:20px; padding: 24px 32px 40px;
+          grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .card { background:#171a21; border:1px solid #242833; border-radius:16px; padding:22px;
+          display:flex; flex-direction:column; gap:12px; transition:.15s; }
+  .card:hover { border-color:#3b82f6; transform: translateY(-2px); }
+  .card h2 { margin:0; font-size:19px; display:flex; align-items:center; gap:10px; }
+  .tag { font-size:12px; padding:2px 8px; border-radius:999px; background:#1f2634; color:#8ab4f8; }
+  .ok { color:#34d399; } .off { color:#f87171; }
+  .desc { color:#9aa0a6; font-size:14px; line-height:1.6; flex:1; }
+  a.btn { display:inline-block; text-align:center; padding:10px 14px; border-radius:10px;
+          background:#2563eb; color:#fff; text-decoration:none; font-size:14px; }
+  footer { color:#6b7280; font-size:12px; padding: 0 32px 32px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>办公台</h1>
+  <div class="sub">Easy!Appointments · Vue Vben Admin · uni-app x ｜ 统一入口</div>
+</header>
+
+<div class="grid">
+  <div class="card">
+    <h2>员工预约 <span class="tag">EA 前台</span></h2>
+    <div class="desc">员工选择会议室 / 设备 / 面谈，挑时间提交预约。</div>
+    <div>状态：<span id="s-8080">检测中…</span></div>
+    <a class="btn" href="http://localhost:8080" target="_blank">打开预约页（EA 原生）</a>
+  </div>
+
+  <div class="card">
+    <h2>预约后台 <span class="tag">EA Admin</span></h2>
+    <div class="desc">管理预约、服务项目、服务人员和工作时间。账号 administrator。</div>
+    <a class="btn" href="http://localhost:8080/login" target="_blank">进入后台</a>
+  </div>
+
+  <div class="card">
+    <h2>管理台 <span class="tag">Vben</span></h2>
+    <div class="desc">统一管理界面，已接入 EA 实时数据（预约管理页）。</div>
+    <div>状态：<span id="s-5666">检测中…</span></div>
+    <a class="btn" href="http://localhost:5666/office/appointments" target="_blank">打开管理台</a>
+  </div>
+
+  <div class="card">
+    <h2>手机预约页 <span class="tag">新版</span></h2>
+    <div class="desc">为手机优化的预约界面：选服务、填时间姓名即可提交，数据直接写入 EA。</div>
+    <a class="btn" href="http://localhost:9000/booking.html" target="_blank">打开手机预约页</a>
+  </div>
+
+  <div class="card">
+    <h2>手机端 <span class="tag">uni-app x</span></h2>
+    <div class="desc">员工手机预约入口，uni-app x 已编译为 Web 运行。</div>
+    <div>状态：<span id="s-5173">检测中…</span></div>
+    <a class="btn" href="http://localhost:5173/web/#/pages/booking/index" target="_blank">打开手机端·员工预约</a>
+  </div>
+</div>
+
+<footer>本页面由 office-desk/portal 提供，端口 9000。服务状态由浏览器定时探测。</footer>
+
+<script>
+function ping(port, id) {
+  var el = document.getElementById(id);
+  fetch('http://localhost:' + port + '/', { mode: 'no-cors' })
+    .then(function () { el.textContent = '运行中'; el.className = 'ok'; })
+    .catch(function () { el.textContent = '未启动'; el.className = 'off'; });
+}
+ping(8080, 's-8080');
+ping(5666, 's-5666');
+ping(5173, 's-5173');
+</script>
+</body>
+</html>

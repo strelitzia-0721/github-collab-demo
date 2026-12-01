@@ -24,4 +24,34 @@ secrets.*
 Thumbs.db
 
 # 日志
+*.log# ---------- 办公台 ----------
+# 依赖
+node_modules/
+# 构建产物
+dist/
+.turbo/
+.nitro/
+unpackage/
+.vite/
+*.tsbuildinfo
+
+# 敏感配置（本地保留，不入库）
+office-desk/backend/config.php
+office-desk/admin/apps/web-antd/.env.development.local
+
+# 后端运行时文件
+office-desk/backend/storage/sessions/*
+office-desk/backend/storage/cache/*
+office-desk/backend/storage/logs/*
+office-desk/backend/storage/uploads/*
+office-desk/backend/storage/backups/*
+!office-desk/backend/storage/**/.htaccess
+!office-desk/backend/storage/**/index.html
+
+# 日志与截图
 *.log
+screenshot-*.png
+
+# 系统文件
+.DS_Store
+Thumbs.db
