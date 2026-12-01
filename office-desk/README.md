@@ -21,7 +21,7 @@ office-desk/
 | 办公台首页 | http://localhost:9000 | 五个卡片，带服务状态探测 |
 | 员工预约（EA 前台） | http://localhost:8080 | 无需登录 |
 | 预约后台（EA Admin） | http://localhost:8080/login | EA 账号登录 |
-| 管理台（Vben） | http://localhost:5666 | **EA 账号登录**（已接入 EA 账号体系） |
+| 管理台（Vben） | http://localhost:8080/admin/ | **EA 账号登录**，与前台同端口 |
 | 手机预约页 | http://localhost:9000/booking.html | 为手机优化，直接写 EA |
 | uni-app（H5） | http://localhost:5173/web/#/pages/booking/index | 需 HBuilderX 编译 |
 | MySQL（开发库） | 127.0.0.1:3307 | 独立实例，不影响系统 3306 |

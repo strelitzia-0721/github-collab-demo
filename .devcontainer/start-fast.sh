@@ -27,7 +27,6 @@ fi
 
 pkill -f "php -S 0.0.0.0:8080" 2>/dev/null || true
 pkill -f "php -S 0.0.0.0:9000" 2>/dev/null || true
-pkill -f "php -S 0.0.0.0:5666" 2>/dev/null || true
 pkill -f "vite --mode development" 2>/dev/null || true
 sleep 1
 
@@ -37,12 +36,11 @@ cd "$APP/backend" && setsid env PHP_CLI_SERVER_WORKERS=6 php -S 0.0.0.0:8080 -t 
 echo "==> 启动办公台门户 :9000"
 cd "$APP/portal" && setsid env PHP_CLI_SERVER_WORKERS=6 php -S 0.0.0.0:9000 -t . router.php > /tmp/ea-portal.log 2>&1 < /dev/null &
 
-echo "==> 启动 Vben 管理台 :5666（静态）"
-cd "$APP/admin" && setsid env PHP_CLI_SERVER_WORKERS=6 php -S 0.0.0.0:5666 -t "$DIST" serve.php > /tmp/vben-static.log 2>&1 < /dev/null &
+echo "==> Vben 管理台由 8080 提供：/admin/"
 
 sleep 4
 echo "---- 状态 ----"
-for p in 8080 9000 5666; do
+for p in 8080 9000
   code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 "http://127.0.0.1:${p}/" || echo 000)
   echo "${p} => ${code}"
 done

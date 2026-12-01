@@ -26,14 +26,13 @@ start "ea-php" /min "%PHP%" -S 0.0.0.0:8080 -t "%ROOT%backend" "%ROOT%backend\ro
 echo [3/4] 办公台门户 :9000
 start "ea-portal" /min "%PHP%" -S 0.0.0.0:9000 -t "%ROOT%portal" "%ROOT%portal\router.php"
 
-echo [4/4] Vben 管理台 :5666（静态）
-start "vben-static" /min "%PHP%" -S 0.0.0.0:5666 -t "%DIST%" "%ROOT%admin\serve.php"
+echo [4/4] 管理台由 8080 提供：http://localhost:8080/admin/
 
 timeout /t 3 >nul
 start "" http://localhost:9000
 echo.
 echo   办公台   http://localhost:9000
 echo   预约     http://localhost:8080
-echo   管理台   http://localhost:5666  (秒开)
+echo   管理台   http://localhost:8080/admin/
 echo.
 pause

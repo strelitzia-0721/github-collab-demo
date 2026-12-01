@@ -38,7 +38,7 @@ cd "$APP/admin" && nohup pnpm dev:antd > /tmp/vben.log 2>&1 &
 
 sleep 6
 echo "---- 状态 ----"
-for p in 8080 9000 5666; do
+for p in 8080 9000
   code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 "http://127.0.0.1:${p}/" || echo 000)
   echo "${p} => ${code}"
 done
