@@ -56,6 +56,17 @@ if ($uri !== '/' && is_file($dist . $uri)) {
     return false;
 }
 
+// 带扩展名的资源（.js/.css/.png…）找不到时必须返回 404，
+// 不能回退到 index.html，否则浏览器会把 HTML 当 JS 解析，导致白屏。
+$extension = pathinfo($uri, PATHINFO_EXTENSION);
+
+if ($extension !== '') {
+    http_response_code(404);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo 'Not Found: ' . $uri;
+    return true;
+}
+
 if (is_file($dist . '/index.html')) {
     header('Content-Type: text/html; charset=utf-8');
     readfile($dist . '/index.html');

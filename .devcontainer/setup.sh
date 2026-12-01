@@ -68,16 +68,21 @@ else
 fi
 
 echo "==> [5/5] 生成 EA API Token 并安装管理台依赖"
+# API Token：保证数据库与 .env.development.local 一致
 TOKEN_FILE="$APP/admin/apps/web-antd/.env.development.local"
-if [ ! -f "$TOKEN_FILE" ]; then
-  TOKEN="$(php -r 'echo bin2hex(random_bytes(20));')"
+DB_TOKEN="$(mysql -N -u"${DB_USER}" -p"${DB_PASS}" -h localhost "${DB_NAME}" \
+  -e "SELECT value FROM ea_settings WHERE name='api_token' LIMIT 1;" 2>/dev/null | tr -d '\r')"
+
+if [ -z "${DB_TOKEN}" ]; then
+  DB_TOKEN="$(php -r 'echo bin2hex(random_bytes(20));')"
   mysql -u"${DB_USER}" -p"${DB_PASS}" -h localhost "${DB_NAME}" \
-    -e "INSERT INTO ea_settings (name, value) VALUES ('api_token', '${TOKEN}') ON DUPLICATE KEY UPDATE value='${TOKEN}';" 2>/dev/null \
+    -e "INSERT INTO ea_settings (name, value) VALUES ('api_token', '${DB_TOKEN}');" 2>/dev/null \
     || mysql -u"${DB_USER}" -p"${DB_PASS}" -h localhost "${DB_NAME}" \
-       -e "UPDATE ea_settings SET value='${TOKEN}' WHERE name='api_token';" 2>/dev/null
-  printf 'EA_API_TOKEN=%s\n' "${TOKEN}" > "$TOKEN_FILE"
-  echo "    已写入 .env.development.local"
+       -e "UPDATE ea_settings SET value='${DB_TOKEN}' WHERE name='api_token';" 2>/dev/null
 fi
+
+printf 'EA_API_TOKEN=%s\n' "${DB_TOKEN}" > "$TOKEN_FILE"
+echo "    已同步 API Token 到 .env.development.local"
 
 (cd "$APP/admin" && CI=true pnpm install --frozen-lockfile) || (cd "$APP/admin" && CI=true pnpm install) || echo "    ⚠️ pnpm install 失败，请手动执行"
 
