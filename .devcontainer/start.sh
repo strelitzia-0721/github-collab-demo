@@ -28,10 +28,10 @@ pkill -f "vite --mode development" 2>/dev/null || true
 sleep 1
 
 echo "==> 启动 Easy!Appointments :8080"
-cd "$APP/backend" && PHP_CLI_SERVER_WORKERS=6 nohup php -S 0.0.0.0:8080 -t . router.php > /tmp/ea-backend.log 2>&1 &
+cd "$APP/backend" && setsid env PHP_CLI_SERVER_WORKERS=6 php -S 0.0.0.0:8080 -t . router.php > /tmp/ea-backend.log 2>&1 < /dev/null &
 
 echo "==> 启动办公台门户 :9000"
-cd "$APP/portal" && PHP_CLI_SERVER_WORKERS=6 nohup php -S 0.0.0.0:9000 -t . router.php > /tmp/ea-portal.log 2>&1 &
+cd "$APP/portal" && setsid env PHP_CLI_SERVER_WORKERS=6 php -S 0.0.0.0:9000 -t . router.php > /tmp/ea-portal.log 2>&1 < /dev/null &
 
 echo "==> 启动 Vben 管理台 :5666"
 cd "$APP/admin" && nohup pnpm dev:antd > /tmp/vben.log 2>&1 &
