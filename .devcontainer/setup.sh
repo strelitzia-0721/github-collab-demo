@@ -9,16 +9,24 @@ DB_USER="ea"
 DB_PASS="ea_dev_2026"
 
 echo "==> [1/5] 准备 backend/config.php"
-if [ ! -f "$APP/backend/config.php" ]; then
-  sed -e "s/const DB_HOST = .*/const DB_HOST = '127.0.0.1';/" \
-      -e "s/const DB_NAME = .*/const DB_NAME = '${DB_NAME}';/" \
-      -e "s/const DB_USERNAME = .*/const DB_USERNAME = '${DB_USER}';/" \
-      -e "s/const DB_PASSWORD = .*/const DB_PASSWORD = '${DB_PASS}';/" \
-      -e "s#const BASE_URL = .*#const BASE_URL = 'http://localhost:8080';#" \
-      "$APP/backend/config.example.php" > "$APP/backend/config.php"
-  echo "    已生成"
+if [ ! -s "$APP/backend/config.php" ]; then
+  cat > "$APP/backend/config.php" <<PHP
+<?php
+class Config
+{
+    const BASE_URL = 'http://localhost:8080';
+    const LANGUAGE = 'chinese';
+    const DEBUG_MODE = true;
+
+    const DB_HOST = '127.0.0.1';
+    const DB_NAME = '${DB_NAME}';
+    const DB_USERNAME = '${DB_USER}';
+    const DB_PASSWORD = '${DB_PASS}';
+}
+PHP
+  echo "    已生成（$(wc -c < "$APP/backend/config.php") 字节）"
 else
-  echo "    已存在，跳过"
+  echo "    已存在且非空，跳过"
 fi
 
 echo "==> [2/5] 启动 MariaDB"
