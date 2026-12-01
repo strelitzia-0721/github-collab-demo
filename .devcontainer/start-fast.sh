@@ -40,7 +40,7 @@ echo "==> Vben 管理台由 8080 提供：/admin/"
 
 sleep 4
 echo "---- 状态 ----"
-for p in 8080 9000
+for p in 8080 9000; do
   code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 "http://127.0.0.1:${p}/" || echo 000)
   echo "${p} => ${code}"
 done
