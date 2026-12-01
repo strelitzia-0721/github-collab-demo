@@ -39,7 +39,7 @@ const customers = ref<Person[]>([]);
 async function get<T>(path: string): Promise<T[]> {
   const res = await fetch(`/ea-api/v1/${path}`);
   if (!res.ok) {
-    throw new Error(`${path} 璇锋眰澶辫触锛欻TTP ${res.status}`);
+    throw new Error(`${path} 请求失败：HTTP ${res.status}`);
   }
   return res.json();
 }
@@ -88,32 +88,33 @@ const rows = computed(() =>
 
 const columns: TableColumnsType = [
   { dataIndex: 'id', key: 'id', title: 'ID', width: 60 },
-  { dataIndex: 'start', key: 'start', title: '寮€濮嬫椂闂?, width: 170 },
-  { dataIndex: 'end', key: 'end', title: '缁撴潫', width: 90 },
-  { dataIndex: 'service', key: 'service', title: '鏈嶅姟椤圭洰' },
-  { dataIndex: 'provider', key: 'provider', title: '鏈嶅姟浜哄憳', width: 140 },
-  { dataIndex: 'customer', key: 'customer', title: '棰勭害浜?, width: 120 },
-  { dataIndex: 'location', key: 'location', title: '鍦扮偣', width: 160 },
-  { dataIndex: 'status', key: 'status', title: '鐘舵€?, width: 100 },
+  { dataIndex: 'start', key: 'start', title: '开始时间', width: 170 },
+  { dataIndex: 'end', key: 'end', title: '结束', width: 90 },
+  { dataIndex: 'service', key: 'service', title: '服务项目' },
+  { dataIndex: 'provider', key: 'provider', title: '服务人员', width: 140 },
+  { dataIndex: 'customer', key: 'customer', title: '预约人', width: 120 },
+  { dataIndex: 'location', key: 'location', title: '地点', width: 160 },
+  { dataIndex: 'status', key: 'status', title: '状态', width: 100 },
 ];
 </script>
 
 <template>
   <div class="p-5">
-    <Card :bordered="false" title="棰勭害绠＄悊锛圗asy!Appointments 瀹炴椂鏁版嵁锛?>
+    <Card :bordered="false" title="预约管理（Easy!Appointments 实时数据）">
       <div v-if="error" class="mb-4 text-red-500">{{ error }}</div>
       <Table
         :columns="columns"
         :data-source="rows"
         :loading="loading"
         :pagination="false"
+        :scroll="{ x: 1200 }"
         bordered
         size="middle"
-        :scroll="{ x: 1200 }"
       >
         <template #emptyText>
           <div class="py-8 text-gray-400">
-            杩樻病鏈夐绾︺€傚彲浠ュ埌 http://localhost:8080 鍓嶅彴鎴?EA 鍚庡彴鍒涘缓涓€鏉°€?          </div>
+            还没有预约。可以到 http://localhost:8080 前台或 EA 后台创建一条。
+          </div>
         </template>
       </Table>
     </Card>
