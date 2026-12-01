@@ -74,3 +74,13 @@ tail -f /tmp/ea-backend.log     # 看后端日志
 ```
 
 > 注意：Codespaces 使用免费额度（约 120 核·小时/月），不用时记得 Stop codespace；容器内的数据库是独立的，与本地数据不互通。
+## 两种运行模式（重要）
+
+| 模式 | 命令 | 启动速度 | 适用 |
+|---|---|---|---|
+| **静态模式（推荐）** | `start-fast.cmd`（Windows）/ `bash .devcontainer/start-fast.sh`（Codespaces） | 首次构建 2–3 分钟，之后**秒开** | 演示、日常使用、给组员看 |
+| 开发模式 | `start-all.cmd` / `bash .devcontainer/start.sh` | 启动快，但首屏要现场编译，慢 | 正在改前端代码时 |
+
+静态模式的原理：`pnpm build:antd` 生成 `apps/web-antd/dist`，再由 `admin/serve.php`（PHP 内置服务器）直接发静态文件，并代理 `/ea-api` 到 8080。改过前端代码后需删掉 `dist` 重新构建。
+
+> 仓库为了瘦身已移除 `uni_modules/**/app-ios/**`（约 280MB iOS 框架）。如果要在 iOS 真机上编译 uni-app，需要重新从官方模板补齐这些目录。
