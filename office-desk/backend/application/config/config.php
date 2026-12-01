@@ -31,7 +31,15 @@ if ($request_uri === '.') {
     $request_uri = '';
 }
 
-$config['base_url'] = rtrim(str_replace('\\', '/', (!is_cli() ? $protocol . $domain . $request_uri : Config::BASE_URL)), '/');
+// 反向代理（Codespaces / Tailscale / nginx）会把 Host 改写成 localhost，
+// 用绝对地址会生成 localhost:8080 这种浏览器无法访问的链接。
+// 因此非 CLI 场景下统一使用相对根路径，让资源跟随当前访问域名与协议。
+if (is_cli()) {
+    $config['base_url'] = rtrim(str_replace('\\', '/', Config::BASE_URL), '/');
+} else {
+    $relative = rtrim(str_replace('\\', '/', $request_uri), '/');
+    $config['base_url'] = $relative === '' ? '/' : $relative . '/';
+}
 
 /*
 |--------------------------------------------------------------------------
