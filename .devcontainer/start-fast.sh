@@ -32,13 +32,13 @@ pkill -f "vite --mode development" 2>/dev/null || true
 sleep 1
 
 echo "==> 启动 Easy!Appointments :8080"
-cd "$APP/backend" && nohup php -S 0.0.0.0:8080 -t . router.php > /tmp/ea-backend.log 2>&1 &
+cd "$APP/backend" && PHP_CLI_SERVER_WORKERS=6 nohup php -S 0.0.0.0:8080 -t . router.php > /tmp/ea-backend.log 2>&1 &
 
 echo "==> 启动办公台门户 :9000"
-cd "$APP/portal" && nohup php -S 0.0.0.0:9000 -t . router.php > /tmp/ea-portal.log 2>&1 &
+cd "$APP/portal" && PHP_CLI_SERVER_WORKERS=6 nohup php -S 0.0.0.0:9000 -t . router.php > /tmp/ea-portal.log 2>&1 &
 
 echo "==> 启动 Vben 管理台 :5666（静态）"
-cd "$APP/admin" && nohup php -S 0.0.0.0:5666 -t "$DIST" serve.php > /tmp/vben-static.log 2>&1 &
+cd "$APP/admin" && PHP_CLI_SERVER_WORKERS=6 nohup php -S 0.0.0.0:5666 -t "$DIST" serve.php > /tmp/vben-static.log 2>&1 &
 
 sleep 4
 echo "---- 状态 ----"
