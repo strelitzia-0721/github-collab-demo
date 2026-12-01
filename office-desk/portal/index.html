@@ -36,48 +36,76 @@
     <h2>员工预约 <span class="tag">EA 前台</span></h2>
     <div class="desc">员工选择会议室 / 设备 / 面谈，挑时间提交预约。</div>
     <div>状态：<span id="s-8080">检测中…</span></div>
-    <a class="btn" href="http://localhost:8080" target="_blank">打开预约页（EA 原生）</a>
+    <a class="btn" data-link="8080|/" target="_blank">打开预约页（EA 原生）</a>
   </div>
 
   <div class="card">
     <h2>预约后台 <span class="tag">EA Admin</span></h2>
     <div class="desc">管理预约、服务项目、服务人员和工作时间。账号 administrator。</div>
-    <a class="btn" href="http://localhost:8080/login" target="_blank">进入后台</a>
+    <a class="btn" data-link="8080|/login" target="_blank">进入后台</a>
   </div>
 
   <div class="card">
     <h2>管理台 <span class="tag">Vben</span></h2>
-    <div class="desc">统一管理界面，已接入 EA 实时数据（预约管理页）。</div>
-    <div>状态：<span id="s-5666">检测中…</span></div>
-    <a class="btn" href="http://localhost:8080/admin/" target="_blank">打开管理台</a>
+    <div class="desc">统一管理界面，已接入 EA 实时数据（预约管理页）。与预约页同端口，路径 /admin/。</div>
+    <div>状态：<span id="s-admin">检测中…</span></div>
+    <a class="btn" data-link="8080|/admin/" target="_blank">打开管理台</a>
   </div>
 
   <div class="card">
     <h2>手机预约页 <span class="tag">新版</span></h2>
     <div class="desc">为手机优化的预约界面：选服务、填时间姓名即可提交，数据直接写入 EA。</div>
-    <a class="btn" href="http://localhost:9000/booking.html" target="_blank">打开手机预约页</a>
+    <a class="btn" data-same="/booking.html" target="_blank">打开手机预约页</a>
   </div>
 
   <div class="card">
     <h2>手机端 <span class="tag">uni-app x</span></h2>
-    <div class="desc">员工手机预约入口，uni-app x 已编译为 Web 运行。</div>
+    <div class="desc">员工手机预约入口，uni-app x 已编译为 Web 运行（需本地 HBuilderX 启动，Codespaces 中通常不可用）。</div>
     <div>状态：<span id="s-5173">检测中…</span></div>
-    <a class="btn" href="http://localhost:5173/web/#/pages/booking/index" target="_blank">打开手机端·员工预约</a>
+    <a class="btn" data-link="5173|/web/#/pages/booking/index" target="_blank">打开手机端·员工预约</a>
   </div>
 </div>
 
-<footer>本页面由 office-desk/portal 提供，端口 9000。服务状态由浏览器定时探测。</footer>
+<footer>本页面由 office-desk/portal 提供。链接会按当前访问地址自动推导端口，本地与 Codespaces 通用。</footer>
 
 <script>
-function ping(port, id) {
-  var el = document.getElementById(id);
-  fetch('http://localhost:' + port + '/', { mode: 'no-cors' })
-    .then(function () { el.textContent = '运行中'; el.className = 'ok'; })
-    .catch(function () { el.textContent = '未启动'; el.className = 'off'; });
-}
-ping(8080, 's-8080');
-ping(5666, 's-5666');
-ping(5173, 's-5173');
+(function () {
+  function base(port) {
+    var host = location.hostname;
+    var m = host.match(/^(.*)-(\d+)\.app\.github\.dev$/);
+
+    if (m) {
+      return location.protocol + '//' + m[1] + '-' + port + '.app.github.dev';
+    }
+
+    return location.protocol + '//' + host + ':' + port;
+  }
+
+  document.querySelectorAll('[data-link]').forEach(function (a) {
+    var parts = a.getAttribute('data-link').split('|');
+    a.href = base(parts[0]) + (parts[1] || '/');
+  });
+
+  document.querySelectorAll('[data-same]').forEach(function (a) {
+    a.href = location.origin + a.getAttribute('data-same');
+  });
+
+  function ping(port, id, path) {
+    var el = document.getElementById(id);
+
+    if (!el) {
+      return;
+    }
+
+    fetch(base(port) + (path || '/'), { mode: 'no-cors' })
+      .then(function () { el.textContent = '运行中'; el.className = 'ok'; })
+      .catch(function () { el.textContent = '未启动'; el.className = 'off'; });
+  }
+
+  ping(8080, 's-8080');
+  ping(8080, 's-admin', '/admin/');
+  ping(5173, 's-5173');
+})();
 </script>
 </body>
 </html>
