@@ -11,8 +11,15 @@ $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 // 兼容带 index.php 的旧链接（EA 的 siteUrl() 会生成 /index.php/...）
 if (strpos($path, '/index.php') === 0) {
     $rewritten = substr($path, strlen('/index.php'));
-    $_SERVER['REQUEST_URI'] = ($rewritten === '' || $rewritten === false ? '/' : $rewritten);
-    $path = $_SERVER['REQUEST_URI'];
+
+    if ($rewritten === '' || $rewritten === false) {
+        $rewritten = '/';
+    }
+
+    // 必须保留查询字符串，否则 service_id 等参数会丢失
+    $queryString = $_SERVER['QUERY_STRING'] ?? '';
+    $_SERVER['REQUEST_URI'] = $rewritten . ($queryString !== '' ? '?' . $queryString : '');
+    $path = $rewritten;
 }
 
 // ---------- Vben 管理台 ----------
