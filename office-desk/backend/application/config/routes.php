@@ -173,6 +173,9 @@ route_api_resource($route, 'working_plan_exceptions', 'api/v1/');
 $route['api/v1/auth/login']['post'] = 'api/v1/auth_api_v1/login';
 $route['api/v1/auth/me']['get'] = 'api/v1/auth_api_v1/me';
 
+$route['api/v1/companionship/appointments']['get'] = 'api/v1/companionship_api_v1/index';
+$route['api/v1/companionship/appointments/(:any)']['get'] = 'api/v1/companionship_api_v1/show/$1';
+
 $route['api/v1/settings']['get'] = 'api/v1/settings_api_v1/index';
 
 $route['api/v1/settings/(:any)']['get'] = 'api/v1/settings_api_v1/show/$1';
