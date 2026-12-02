@@ -724,7 +724,7 @@ class Booking extends EA_Controller
             }
 
             check('provider_id', 'string|numeric|null');
-            check('service_id', 'numeric');
+            check('service_id', 'numeric|null');
             check('selected_date', 'date');
             check('manage_mode', 'bool|null');
             check('appointment_id', 'numeric|null');
@@ -732,6 +732,13 @@ class Booking extends EA_Controller
             $provider_id = request('provider_id');
             $service_id = request('service_id');
             $selected_date = request('selected_date');
+
+            // 页面尚未选择服务时前端也会发起请求，返回空结果而不是抛错。
+            if (empty($service_id)) {
+                json_response();
+
+                return;
+            }
 
             // Do not continue if there was no provider selected (more likely there is no provider in the system).
 
@@ -816,7 +823,7 @@ class Booking extends EA_Controller
             }
 
             check('provider_id', 'string|numeric|null');
-            check('service_id', 'numeric');
+            check('service_id', 'numeric|null');
             check('appointment_id', 'numeric|null');
             check('manage_mode', 'bool|null');
             check('selected_date', 'date');
@@ -824,6 +831,12 @@ class Booking extends EA_Controller
             $provider_id = request('provider_id');
             $service_id = request('service_id');
             $appointment_id = request('appointment_id');
+
+            if (empty($service_id)) {
+                json_response();
+
+                return;
+            }
             $manage_mode = filter_var(request('manage_mode'), FILTER_VALIDATE_BOOLEAN);
             $selected_date_string = request('selected_date');
             $selected_date = new DateTime($selected_date_string);
