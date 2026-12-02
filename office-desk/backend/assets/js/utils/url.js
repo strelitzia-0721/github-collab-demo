@@ -22,8 +22,12 @@ window.App.Utils.Url = (function () {
      *
      * @return {String}
      */
+    function normalizeUrl(url) {
+        return url.replace(/(?<!:)\/{2,}/g, '/');
+    }
+
     function baseUrl(uri) {
-        return `${vars('base_url')}/${uri}`;
+        return normalizeUrl(`${vars('base_url')}/${uri}`);
     }
 
     /**
@@ -34,7 +38,7 @@ window.App.Utils.Url = (function () {
      * @returns {String}
      */
     function siteUrl(uri) {
-        return `${vars('base_url')}${vars('index_page') ? '/' + vars('index_page') : ''}/${uri}`;
+        return normalizeUrl(`${vars('base_url')}${vars('index_page') ? '/' + vars('index_page') : ''}/${uri}`);
     }
 
     /**
