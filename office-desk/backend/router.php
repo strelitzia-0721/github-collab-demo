@@ -81,7 +81,9 @@ if (strpos($path, '/ea-api/') === 0) {
 
     $_SERVER['REQUEST_URI'] = '/api' . substr($path, strlen('/ea-api'));
 
-    if ($token !== '') {
+    // 只在浏览器没带 Authorization 时才补服务端 Token；
+    // 带了（登录后的用户 JWT）必须原样透传，否则 /auth/me 会 401。
+    if ($token !== '' && empty($_SERVER['HTTP_AUTHORIZATION'])) {
         $_SERVER['HTTP_AUTHORIZATION'] = 'Bearer ' . $token;
     }
 
