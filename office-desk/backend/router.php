@@ -8,6 +8,13 @@
  */
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 
+// 兼容带 index.php 的旧链接（EA 的 siteUrl() 会生成 /index.php/...）
+if (strpos($path, '/index.php') === 0) {
+    $rewritten = substr($path, strlen('/index.php'));
+    $_SERVER['REQUEST_URI'] = ($rewritten === '' || $rewritten === false ? '/' : $rewritten);
+    $path = $_SERVER['REQUEST_URI'];
+}
+
 // ---------- Vben 管理台 ----------
 $adminPrefix = '/admin';
 
