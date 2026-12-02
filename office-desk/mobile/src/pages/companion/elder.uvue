@@ -1,0 +1,4 @@
+<template><view style="flex: 1"><web-view :src="url"></web-view></view></template>
+<script setup lang="uts">
+const url = 'http://localhost:9000/companion.html?role=elder'
+</script>
