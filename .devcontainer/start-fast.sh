@@ -19,10 +19,19 @@ mysqladmin ping --silent 2>/dev/null && echo "    MariaDB OK" || echo "    ⚠�
 
 echo "==> 构建前端（dist 不存在时）"
 DIST="$APP/admin/apps/web-antd/dist"
+NEED_BUILD=0
+
 if [ ! -f "$DIST/index.html" ]; then
+  NEED_BUILD=1
+elif ! grep -q '/admin/' "$DIST/index.html" 2>/dev/null; then
+  echo "    检测到旧构建（base 不是 /admin/），自动重建"
+  NEED_BUILD=1
+fi
+
+if [ "$NEED_BUILD" = "1" ]; then
   (cd "$APP/admin" && pnpm build:antd) || echo "    ⚠️ 构建失败，请查看输出"
 else
-  echo "    已有构建产物，跳过（要重新构建请删掉 dist 目录）"
+  echo "    已有正确构建产物，跳过构建"
 fi
 
 pkill -f "php -S 0.0.0.0:8080" 2>/dev/null || true
