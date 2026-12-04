@@ -30,6 +30,7 @@ try{
   $d=json_decode(file_get_contents('php://input'),true);if(!is_array($d))fail(400,'请求格式错误');
  }
  $who=one('SELECT m.*,s.username,u.id_roles FROM ea_companion_members m JOIN ea_user_settings s ON s.id_users=m.uid JOIN ea_users u ON u.id=m.uid WHERE uid=?',[$_SESSION['uid']??0]);
+ require __DIR__.'/identity.php';
  if($path==='/api/login'&&$write){
   $u=one('SELECT s.id_users,s.password,m.kind FROM ea_user_settings s JOIN ea_companion_members m ON m.uid=s.id_users WHERE s.username=?',[$d['username']??'']);
   if(!$u||!password_verify($d['password']??'',$u['password']))fail(401,'账号或密码错误');
@@ -39,12 +40,12 @@ try{
  session_write_close();
  $portal=__DIR__.'/../portal/';
  if(in_array($path,['/','/family.html','/elder.html','/student.html','/admin.html','/office/appointments'])){
-  if(!$who){if($path!=='/'){header('Location: /');exit;}readfile($portal.'companion-entry.html');exit;}
+  if(!$who){if($path!=='/'){header('Location: /');exit;}echo str_replace('</form>','<p><a href="/identity">注册新账号</a></p></form>',file_get_contents($portal.'companion-entry.html'));exit;}
   $home='/'.$who['kind'].'.html';if($path!==$home && !($path==='/office/appointments'&&$who['kind']==='admin')){header('Location: '.$home);exit;}
-  if($who['kind']==='admin'){readfile(__DIR__.'/admin/dist/index.html');exit;}
+  if($who['kind']==='admin'){echo str_replace('<main','<a href="/identity">学生认证审核</a><main',file_get_contents(__DIR__.'/admin/dist/index.html'));exit;}
   $html=file_get_contents($portal.(in_array($who['kind'],['admin','student'])?'student.html':$who['kind'].'.html'));
   if(in_array($who['kind'],['admin','student']))$html=str_replace('src="companion.js"','src="/desk.js"',str_replace("data-role='student'","data-role='".$who['kind']."'",$html));
-  echo str_replace(['</header>','演示家庭 · 数据仅保存在当前浏览器'],['<button id="signout">退出登录</button></header>','北京时间 · Easy!Appointments 联调环境'],$html);exit;
+  echo str_replace(['</header>','演示家庭 · 数据仅保存在当前浏览器'],['<a href="/identity">身份与关联</a><button id="signout">退出登录</button></header>','北京时间 · Easy!Appointments 联调环境'],$html);exit;
  }
  if(preg_match('~^/admin-ui/assets/([\w.-]+\.(js|css))$~D',$path,$asset)){
   requireRole('admin');header('Content-Type: '.($asset[2]==='js'?'text/javascript':'text/css'));readfile(__DIR__.'/admin/dist/assets/'.$asset[1]);exit;

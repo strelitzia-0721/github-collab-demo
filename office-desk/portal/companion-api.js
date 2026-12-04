@@ -1,5 +1,6 @@
 export const people={family:'周宁（家属）',elder:'周奶奶',student:'林同学'};
 const current=await api(null,'/api/me');
+export const myLogin=current.username; people[current.role]=current.name; people[myLogin]=current.name;
 export const links={family:current.recipients,elder:[]};
 export const catalog={services:[current.service.name],places:[current.service.location],fee:current.service.price,currency:current.service.currency};
 export const labels={pending:'等待老人确认',confirmed:'等待学生接单',accepted:'已接单',rejected:'老人已拒绝'};
