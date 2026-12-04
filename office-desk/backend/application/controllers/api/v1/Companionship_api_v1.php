@@ -10,8 +10,8 @@
 class Companionship_api_v1 extends EA_Controller
 {
     private const STATUS_LABELS = [
-        'pending' => '待接单',
-        'confirmed' => '已确认',
+        'pending' => '等待老人确认',
+        'confirmed' => '等待学生接单',
         'accepted' => '已接单',
         'rejected' => '已拒绝',
         'cancelled' => '已取消',

@@ -30,8 +30,8 @@ const STATUS_META: Record<
   string,
   { color: string; label: string; order: number }
 > = {
-  pending: { color: 'processing', label: '待接单', order: 1 },
-  confirmed: { color: 'blue', label: '已确认', order: 2 },
+  pending: { color: 'processing', label: '等待老人确认', order: 1 },
+  confirmed: { color: 'blue', label: '等待学生接单', order: 2 },
   accepted: { color: 'success', label: '已接单', order: 3 },
   rejected: { color: 'error', label: '已拒绝', order: 4 },
   cancelled: { color: 'default', label: '已取消', order: 5 },
@@ -165,7 +165,7 @@ function studentDisplayText(appointment: CompanionshipAppointment): string {
     return appointment.studentDisplayName;
   }
 
-  return appointment.statusKey === 'pending' ? '待接单' : '未接单';
+  return '未接单';
 }
 
 function operationTime(value?: null | string): string {

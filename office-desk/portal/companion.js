@@ -13,13 +13,13 @@ function card(o){
   if(actor==='elder' && o.status==='pending'){
     return `<article><p class="status">等待老人确认</p><p>家属${escape(people[o.creator].split('（')[0])}为您预约了陪伴</p><h2>${summary(o)}</h2><div class="actions" data-id="${escape(o.id)}">${btn('yes','同意这次陪伴',true)}${btn('no','这次不方便')}</div><small style="overflow-wrap:anywhere">订单号 ${escape(o.id)}</small></article>`;
   }
-  return `<article><p class="status">${escape(labels[o.status]||'状态待更新')}</p>${actor==="elder"&&o.status==="waiting"&&o.creator!==actor?"<p>您已同意，正在等待学生接单。</p>":""}<p>${summary(o)}</p><p>服务对象 · ${escape(people[o.recipient])}</p><small style="overflow-wrap:anywhere">订单号 ${escape(o.id)}</small>${o.status==='assigned'&&o.studentName?'<p>接单学生 · '+escape(o.studentName)+'</p>':''}${o.status==='pending'&&actor===o.recipient?`<div class="actions" data-id="${escape(o.id)}">${btn('yes','同意这次陪伴',true)}${btn('no','这次不方便')}</div>`:''}${actor==="student"&&o.status==="waiting"?`<div data-id="${escape(o.id)}">${btn("claim","接下这单",true)}</div>`:""}</article>`}
+  return `<article><p class="status">${escape((o.status==='confirmed'&&o.hasCandidate===false?'等待学生接单 · 暂无合适学生':labels[o.status])||'状态待更新')}</p>${actor==="elder"&&o.status==="confirmed"&&o.creator!==actor?"<p>您已同意，正在等待学生接单。</p>":""}<p>${summary(o)}</p><p>服务对象 · ${escape(people[o.recipient])}</p><small style="overflow-wrap:anywhere">订单号 ${escape(o.id)}</small>${o.status==='accepted'&&o.studentName?'<p>接单学生 · '+escape(o.studentName)+'</p>':''}${o.status==='pending'&&actor===o.recipient?`<div class="actions" data-id="${escape(o.id)}">${btn('yes','同意这次陪伴',true)}${btn('no','这次不方便')}</div>`:''}${actor==="student"&&o.status==="confirmed"?`<div data-id="${escape(o.id)}">${btn("claim","接下这单",true)}</div>`:""}</article>`}
 const roleNames={family:'家属',elder:'老人',student:'学生'};
 async function home(){renderHome(await list(actor))}
 function familyCard(order){
   const date=new Date(order.date+'T12:00:00');
   const day=date.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'});
-  const status=order.status==='assigned'&&order.studentName?order.studentName+'已接单':labels[order.status]||'状态待更新';
+  const status=order.status==='accepted'&&order.studentName?order.studentName+'已接单':(order.status==='confirmed'&&order.hasCandidate===false?'等待学生接单 · 暂无合适学生':labels[order.status])||'状态待更新';
   return `<article><h2 style="margin:0 0 10px">${escape(status)}</h2><p>${day} · ${clock(order.start)}到${clock(order.end)}</p><p>${escape(order.place)} · ${escape(order.service)}</p><div data-id="${escape(order.id)}">${btn('refresh-detail','查看详情')}</div></article>`;
 }
 function renderHome(rows){
@@ -27,7 +27,7 @@ function renderHome(rows){
 
   const booking=actor==='student'?'':btn('self','为自己预约',true)+(links[actor].length?btn('relative','为家人预约'):'');
   const pending=rows.filter(o=>actor==='elder'&&o.status==='pending');
-  const featured=actor==='family'?rows.find(o=>['pending','waiting','assigned'].includes(o.status)):null;
+  const featured=actor==='family'?rows.find(o=>['pending','confirmed','accepted'].includes(o.status)):null;
   let progress='';
   if(featured){
     progress='<section aria-label="当前预约"><h2>当前预约进展</h2>'+familyCard(featured)+'</section>';
@@ -37,7 +37,7 @@ function renderHome(rows){
 }
 const options=(values,current)=>values.map(v=>`<option ${v===current?'selected':''}>${escape(v)}</option>`).join('');
 function form(){show(`<h1>预约陪伴</h1><form><label>服务对象<select name="recipient">${(draft.recipient===actor?[actor]:links[actor]).map(v=>`<option value="${v}">${people[v]}</option>`).join('')}</select></label><label>服务项目<select name="service">${options(catalog.services,draft.service)}</select></label><label>社区地点<select name="place">${options(catalog.places,draft.place)}</select></label><label>日期<input required name="date" type="date" min="${localDate(new Date())}" value="${draft.date}"></label><label>开始时间<input required name="start" type="time" value="${draft.start}"></label><label>结束时间<input required name="end" type="time" value="${draft.end}"></label><div class="actions"><button class="primary">核对预约</button></div></form>${btn('home','返回首页')}`);
-view.querySelector('form').onsubmit=e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.target));if(Object.keys(values).some(k=>values[k]!==draft[k]))draft.requestId=crypto.randomUUID();Object.assign(draft,values);if(draft.end<=draft.start||new Date(draft.date+'T'+draft.start)<=new Date()){error.textContent='请选择未来的开始时间，结束时间要晚于开始时间。';return}show(`<h1>确认这次陪伴</h1><article><p>为 ${people[draft.recipient]} 预约</p><h2>${summary(draft)}</h2></article><div class="actions">${btn('send','确认提交',true)}${btn('edit','返回修改')}</div>`)}}
+view.querySelector('form').onsubmit=e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.target));if(Object.keys(values).some(k=>values[k]!==draft[k]))draft.requestId=crypto.randomUUID();Object.assign(draft,values);if(draft.end<=draft.start||new Date(draft.date+'T'+draft.start)<=new Date()){error.textContent='请选择未来的开始时间，结束时间要晚于开始时间。';return}show(`<h1>确认这次陪伴</h1><article><p>为 ${people[draft.recipient]} 预约</p><h2>${summary(draft)}</h2>${catalog.fee!=null?"<p>费用 "+escape(catalog.fee)+" "+escape(catalog.currency||"")+"</p>":""}</article><div class="actions">${btn('send','确认提交',true)}${btn('edit','返回修改')}</div>`)}}
 function detail(o){show('<h1>预约详情</h1>'+card(o)+`<div data-id="${escape(o.id)}">${btn("refresh-detail","刷新接单状态")}</div>`+btn('home','返回首页'))}
 view.addEventListener('click',async e=>{
  const button=e.target.closest('[data-action]');if(!button||busy)return;

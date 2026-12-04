@@ -1,0 +1,1 @@
+import {createApp} from 'vue';import App from './.generated/App.vue';import 'ant-design-vue/dist/reset.css';createApp(App).mount('#app');document.querySelector('#logout').onclick=async()=>{await fetch('/api/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});location.replace('/')};
