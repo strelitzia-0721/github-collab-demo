@@ -14,10 +14,14 @@ function intervalInput($d){
  return [$d['date'].' '.$d['start'].':00',$d['date'].' '.$d['end'].':00'];
 }
 const ORDER_SELECT="SELECT a.*,o.creator,o.recipient,cu.username creator_login,ru.username recipient_login,s.name service,s.price,s.currency,m.alias student_name FROM ea_appointments a JOIN ea_companion_orders o ON o.appointment=a.id JOIN ea_user_settings cu ON cu.id_users=o.creator JOIN ea_user_settings ru ON ru.id_users=o.recipient JOIN ea_services s ON s.id=a.id_services LEFT JOIN ea_companion_members m ON m.uid=a.id_users_provider ";
-function eligible($a,$uid=null){
- $sql="SELECT m.uid FROM ea_companion_members m JOIN ea_services_providers sp ON sp.id_users=m.uid AND sp.id_services=? JOIN ea_companion_slots t ON t.uid=m.uid AND t.community=m.community WHERE m.kind='student' AND m.approved=1 AND m.community=? AND TIMESTAMP(t.day,t.start)<=? AND TIMESTAMP(t.day,t.end)>=? AND NOT EXISTS(SELECT 1 FROM ea_appointments x WHERE x.id_users_provider=m.uid AND (x.status IS NULL OR x.status NOT IN ('rejected','cancelled')) AND x.start_datetime<? AND x.end_datetime>?) AND NOT EXISTS(SELECT 1 FROM ea_blocked_periods b WHERE b.start_datetime<? AND b.end_datetime>?)";
+function eligible($a,$uid=null,$matchSlot=true){
+ $sql="SELECT m.uid FROM ea_companion_members m JOIN ea_services_providers sp ON sp.id_users=m.uid AND sp.id_services=? WHERE m.kind='student' AND m.approved=1 AND m.community=? AND NOT EXISTS(SELECT 1 FROM ea_appointments x WHERE x.id_users_provider=m.uid AND (x.status IS NULL OR x.status NOT IN ('rejected','cancelled')) AND x.start_datetime<? AND x.end_datetime>?) AND NOT EXISTS(SELECT 1 FROM ea_blocked_periods b WHERE b.start_datetime<? AND b.end_datetime>?)";
  $meta=json_decode($a['notes'],true)['companionship'];
- $args=[$a['id_services'],$meta['community'],$a['start_datetime'],$a['end_datetime'],$a['end_datetime'],$a['start_datetime'],$a['end_datetime'],$a['start_datetime']];
+ $args=[$a['id_services'],$meta['community'],$a['end_datetime'],$a['start_datetime'],$a['end_datetime'],$a['start_datetime']];
+ if($matchSlot){
+  $sql.=" AND EXISTS(SELECT 1 FROM ea_companion_slots t WHERE t.uid=m.uid AND t.community=m.community AND TIMESTAMP(t.day,t.start)<=? AND TIMESTAMP(t.day,t.end)>=?)";
+  $args[]=$a['start_datetime'];$args[]=$a['end_datetime'];
+ }
  if($uid!==null){$sql.=' AND m.uid=?';$args[]=$uid;}
  return (bool)one($sql.' LIMIT 1',$args);
 }
@@ -70,7 +74,11 @@ try{
    $db->beginTransaction();one('SELECT uid FROM ea_companion_members WHERE uid=? FOR UPDATE',[$uid]);query('INSERT INTO ea_companion_slots VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE start=VALUES(start),end=VALUES(end)',[$uid,$d['community'],$d['date'],$d['start'],$d['end']]);$db->commit();}
   reply(rows('SELECT community,day date,LEFT(start,5) start,LEFT(end,5) end FROM ea_companion_slots WHERE uid=? ORDER BY day',[$uid]));
  }
- if($path==='/api/available'&&!$write){requireRole('student');$all=rows(ORDER_SELECT." WHERE a.status='confirmed' ORDER BY a.start_datetime");reply(array_values(array_map('dto',array_filter($all,fn($a)=>eligible($a,$uid)))));}
+ if(in_array($path,['/api/nearby','/api/available'],true)&&$method==='GET'){
+  requireRole('student');
+  $all=rows(ORDER_SELECT." WHERE a.status='confirmed' AND a.start_datetime>NOW() ORDER BY a.start_datetime");
+  reply(array_values(array_map('dto',array_filter($all,fn($a)=>eligible($a,$uid,$path==='/api/available')))));
+ }
  if($path==='/api/orders'&&!$write){$all=$kind==='student'?rows(ORDER_SELECT.' WHERE a.id_users_provider=? ORDER BY a.id DESC',[$uid]):rows(ORDER_SELECT.' WHERE o.creator=? OR o.recipient=? ORDER BY a.id DESC',[$uid,$uid]);reply(array_map('dto',$all));}
  if($path==='/api/orders'&&$write){
   requireRole('family','elder');[$start,$end]=intervalInput($d);
@@ -95,7 +103,7 @@ try{
   $meta=json_decode($a['notes'],true);$now=date('Y-m-d H:i:s');$provider=null;
   if($claim){
    if($a['status']!=='confirmed')fail(409,'预约已由其他学生接单或状态已变化');
-   if(!eligible($a,$uid))fail(409,'服务资格、空闲时间或排班不符合');$status='accepted';$provider=$uid;
+   if($a['start_datetime']<=date('Y-m-d H:i:s')||!eligible($a,$uid,($d['source']??'')!=='nearby'))fail(409,'服务资格、空闲时间或排班不符合');$status='accepted';$provider=$uid;
    $meta['companionship']['student']=['displayName'=>$who['alias'],'accepted'=>true,'acceptedAt'=>$now];
   }else{
    if($a['recipient']!=$uid)fail(403,'仅关联老人可以确认');if($a['status']!=='pending')fail(409,'预约已处理');
