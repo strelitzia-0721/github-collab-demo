@@ -1,0 +1,1 @@
+export async function api(path,data){const r=await fetch(path,{method:data?'POST':'GET',headers:{'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined});const v=await r.json();if(!r.ok){if(r.status===401)location.replace('/');throw Error(v.message||'请求失败')}return v}

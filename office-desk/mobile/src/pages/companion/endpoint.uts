@@ -1,0 +1,2 @@
+// 本机 Web 调试地址。真机部署时设为手机可访问的陪伴服务 HTTPS 地址。
+export const companionOrigin = 'http://127.0.0.1:18960'
