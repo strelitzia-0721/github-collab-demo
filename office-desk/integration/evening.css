@@ -1,0 +1,31 @@
+/* Soft evening light around the existing companion illustrations. */
+body {
+  background-color: #faf7ee;
+  background-image: radial-gradient(ellipse at 100% 0, #f7dfba 0, transparent 44%),
+                    linear-gradient(150deg, #fbf8ee 35%, #e4eee5);
+  min-height: 100vh;
+}
+body.login {
+  background: radial-gradient(ellipse at 13% 20%, #f6d7aa, transparent 44%),
+              radial-gradient(ellipse at 86% 86%, #c4d9c7, transparent 50%), #faf5e8;
+}
+.login main { border: 1px solid #fff9eb; box-shadow: 0 24px 70px #374b3825; }
+.login form { border-radius: 0; }
+header { flex-wrap: wrap; }
+header a, .login form a { color: #205b50; text-underline-offset: .22em; }
+#view > h1 {
+  padding: clamp(18px, 4vw, 36px);
+  border-radius: 22px;
+  background: radial-gradient(circle at 90% 29%, #f2c37a 0 14px, transparent 15px),
+              radial-gradient(ellipse at 100% 150%, #83ac99 0 33%, transparent 34%),
+              radial-gradient(ellipse at 85% 140%, #b7cdb6 0 36%, transparent 37%), #eef1df;
+}
+article { border-color: #c4d5c8; box-shadow: 0 6px 20px #2d4a3310; }
+article button.primary, button.primary { box-shadow: 0 3px 8px #214c3e24; }
+#view button + button { margin-inline-start: 4px; }
+#view .actions button { margin-inline-start: 0; }
+footer { padding-top: 14px; border-top: 1px solid #c7d6c8; }
+@media (max-width: 520px) {
+  #view > h1 { padding-right: 44px; }
+  header a { font-size: 16px; }
+}
