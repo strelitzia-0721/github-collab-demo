@@ -1,5 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 
+require_once APPPATH.'helpers/companion_match_helper.php';
+
 /**
  * Read-only API used by the “智伴夕阳” companionship appointment admin page.
  *
@@ -103,7 +105,7 @@ class Companionship_api_v1 extends EA_Controller
             ->select(
                 'a.id, a.hash, a.book_datetime, a.create_datetime, a.update_datetime, ' .
                     'a.start_datetime, a.end_datetime, a.location AS appointment_location, ' .
-                    'a.status, a.notes, a.id_users_customer, a.id_users_provider, ' .
+                    'a.status, a.id_services, a.notes, a.id_users_customer, a.id_users_provider, ' .
                     's.name AS service_name, s.location AS service_location, ' .
                     'c.first_name AS customer_first_name, c.last_name AS customer_last_name, ' .
                     'c.city AS customer_city, ' .
@@ -184,17 +186,30 @@ class Companionship_api_v1 extends EA_Controller
             $row['create_datetime'] ?? null,
         ]);
 
+        $candidate = null;
+        $urgent = isset($metadata['latestStart']);
+        if ($status_key === 'confirmed' && !$urgent && isset($metadata['community']) && $this->db->table_exists('companion_slots')) {
+            [$sql, $args] = companionEligibilityQuery($row + ['community' => $metadata['community']]);
+            $candidate = (bool) $this->db->query($sql, $args)->row_array();
+        }
+        $match = companionMatchState($status_key, $urgent, $candidate);
+        $expired = $urgent && in_array($status_key, ['pending','confirmed'], true) && $metadata['latestStart'] <= (new DateTimeImmutable('now', new DateTimeZone('Asia/Shanghai')))->format('Y-m-d H:i:s');
         $plain_note = $this->plainNote($row['notes'] ?? '');
 
         return [
             'orderNo' => (string) ($row['hash'] ?: $row['id']),
             'serviceName' => $row['service_name'] ?: '未记录服务',
+            'place' => $row['appointment_location'] ?: $community,
+            'bookingType' => $urgent ? 'today' : 'scheduled',
+            'latestStart' => $metadata['latestStart'] ?? null,
+            'duration' => $metadata['duration'] ?? null,
             'community' => $community ?: '未记录社区',
             'startAt' => $row['start_datetime'] ?? null,
             'endAt' => $row['end_datetime'] ?? null,
             'elderlyDisplayName' => $elder_name ?: '未记录老人',
             'statusKey' => $status_key,
-            'statusLabel' => self::STATUS_LABELS[$status_key] ?? '未知状态',
+            'matchState' => $match,
+            'statusLabel' => companionStatusLabel($status_key, $match, $expired),
             'statusRaw' => (string) ($row['status'] ?? ''),
             'studentDisplayName' => $student_name ?: null,
             'recommendedStudentDisplayName' => $provider_masked_name ?: null,

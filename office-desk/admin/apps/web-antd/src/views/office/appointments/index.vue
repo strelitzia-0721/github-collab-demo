@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { appointmentSummary } from '#/api/office/appointment-summary';
 import type { TableColumnsType } from 'ant-design-vue';
 
 import type {
@@ -117,7 +118,12 @@ function formatDateTime(value?: null | string): string {
 }
 
 function formatServiceTime(record: CompanionshipAppointment): string {
-  return `${formatDateTime(record.startAt)} 至 ${formatDateTime(record.endAt)}`;
+  if (!record.startAt || !record.endAt) return '时间待确认';
+  return appointmentSummary({
+    date: record.startAt.slice(0, 10), start: record.startAt.slice(11, 16), end: record.endAt.slice(11, 16),
+    service: record.serviceName, place: record.place || record.community, bookingType: record.bookingType,
+    latestStart: record.latestStart, duration: record.duration, status: record.statusKey, studentName: record.studentDisplayName,
+  });
 }
 
 function appointmentRecord(

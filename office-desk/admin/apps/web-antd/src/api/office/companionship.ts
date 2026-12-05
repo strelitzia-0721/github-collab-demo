@@ -15,6 +15,10 @@ export interface CompanionshipActor {
 }
 
 export interface CompanionshipAppointment {
+  place?: string;
+  bookingType?: string;
+  duration?: number;
+  latestStart?: string;
   community: string;
   contractVersion: string;
   dataSource: string;

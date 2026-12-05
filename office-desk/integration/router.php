@@ -14,16 +14,10 @@ function intervalInput($d){
  return [$d['date'].' '.$d['start'].':00',$d['date'].' '.$d['end'].':00'];
 }
 const ORDER_SELECT="SELECT a.*,o.creator,o.recipient,cu.username creator_login,ru.username recipient_login,s.name service,s.price,s.currency,m.alias student_name FROM ea_appointments a JOIN ea_companion_orders o ON o.appointment=a.id JOIN ea_user_settings cu ON cu.id_users=o.creator JOIN ea_user_settings ru ON ru.id_users=o.recipient JOIN ea_services s ON s.id=a.id_services LEFT JOIN ea_companion_members m ON m.uid=a.id_users_provider ";
+require_once $backend.'/application/helpers/companion_match_helper.php';
 function eligible($a,$uid=null,$matchSlot=true){
- $sql="SELECT m.uid FROM ea_companion_members m JOIN ea_services_providers sp ON sp.id_users=m.uid AND sp.id_services=? WHERE m.kind='student' AND m.approved=1 AND m.community=? AND NOT EXISTS(SELECT 1 FROM ea_appointments x WHERE x.id_users_provider=m.uid AND (x.status IS NULL OR x.status NOT IN ('rejected','cancelled')) AND x.start_datetime<? AND x.end_datetime>?) AND NOT EXISTS(SELECT 1 FROM ea_blocked_periods b WHERE b.start_datetime<? AND b.end_datetime>?)";
- $meta=json_decode($a['notes'],true)['companionship'];
- $args=[$a['id_services'],$meta['community'],$a['end_datetime'],$a['start_datetime'],$a['end_datetime'],$a['start_datetime']];
- if($matchSlot){
-  $sql.=" AND EXISTS(SELECT 1 FROM ea_companion_slots t WHERE t.uid=m.uid AND t.community=m.community AND TIMESTAMP(t.day,t.start)<=? AND TIMESTAMP(t.day,t.end)>=?)";
-  $args[]=$a['start_datetime'];$args[]=$a['end_datetime'];
- }
- if($uid!==null){$sql.=' AND m.uid=?';$args[]=$uid;}
- return (bool)one($sql.' LIMIT 1',$args);
+ $a['community']=bookingMeta($a)['community'];
+ return (bool)one(...companionEligibilityQuery($a,$uid,$matchSlot));
 }
 // Serialize checks on the recipient even when they have no appointments yet.
 function checkRecipientTime($recipient,$start,$end,$except=0){
@@ -33,7 +27,10 @@ function checkRecipientTime($recipient,$start,$end,$except=0){
 function bookingMeta($a){return json_decode($a['notes'],true)['companionship'];}
 function dto($a){global $who;
  $meta=bookingMeta($a);$urgent=isset($meta['latestStart']);
- return ['recipientName'=>$meta['elder']['displayName']??$a['recipient_login'],'creatorName'=>$meta['initiator']['displayName']??$a['creator_login'],'elderDecision'=>$meta['elder']['confirmed']??null,'elderDecisionAt'=>$meta['elder']['confirmedAt']??null,'familyNote'=>in_array($who['kind'],['elder','family'],true)?($meta['familyNote']??''):'','bookingType'=>$urgent?'today':'scheduled','latestStart'=>$meta['latestStart']??null,'duration'=>$meta['duration']??null,'expired'=>$urgent && in_array($a['status'],['pending','confirmed']) && $meta['latestStart']<=date('Y-m-d H:i:s'),'id'=>$a['hash'],'status'=>$a['status'],'service'=>$a['service'],'place'=>$a['location'],'community'=>'测试社区','date'=>substr($a['start_datetime'],0,10),'start'=>substr($a['start_datetime'],11,5),'end'=>substr($a['end_datetime'],11,5),'studentName'=>$a['student_name'],'recipient'=>$a['recipient_login'],'creator'=>$a['creator_login'],'fee'=>$a['price'],'currency'=>$a['currency'],'hasCandidate'=>$a['status']==='confirmed'&&!$urgent?eligible($a):null];}
+ $candidate=$a['status']==='confirmed'&&!$urgent?eligible($a):null;
+ $match=companionMatchState($a['status'],$urgent,$candidate);
+ $expired=$urgent && in_array($a['status'],['pending','confirmed']) && $meta['latestStart']<=date('Y-m-d H:i:s');
+ return ['matchState'=>$match,'statusLabel'=>companionStatusLabel($a['status'],$match,$expired),'recipientName'=>$meta['elder']['displayName']??$a['recipient_login'],'creatorName'=>$meta['initiator']['displayName']??$a['creator_login'],'elderDecision'=>$meta['elder']['confirmed']??null,'elderDecisionAt'=>$meta['elder']['confirmedAt']??null,'familyNote'=>in_array($who['kind'],['elder','family'],true)?($meta['familyNote']??''):'','bookingType'=>$urgent?'today':'scheduled','latestStart'=>$meta['latestStart']??null,'duration'=>$meta['duration']??null,'expired'=>$expired,'id'=>$a['hash'],'status'=>$a['status'],'service'=>$a['service'],'place'=>$a['location'],'community'=>'测试社区','date'=>substr($a['start_datetime'],0,10),'start'=>substr($a['start_datetime'],11,5),'end'=>substr($a['end_datetime'],11,5),'studentName'=>$a['student_name'],'recipient'=>$a['recipient_login'],'creator'=>$a['creator_login'],'fee'=>$a['price'],'currency'=>$a['currency'],'hasCandidate'=>$candidate];}
 function rowByHash($hash){return one(ORDER_SELECT.' WHERE a.hash=?',[$hash]);}
 try{
  $path=parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH);$method=$_SERVER['REQUEST_METHOD'];$write=$method==='POST';$d=[];
@@ -59,20 +56,25 @@ try{
   $html=file_get_contents($portal.(in_array($who['kind'],['admin','student'])?'student.html':$who['kind'].'.html'));
   if(in_array($who['kind'],['admin','student']))$html=str_replace('src="companion.js"','src="/desk.js"',str_replace("data-role='student'","data-role='".$who['kind']."'",$html));
   $html=str_replace('</style>','</style><link rel="stylesheet" href="/evening.css">',$html);
-  echo str_replace(['</header>','演示家庭 · 数据仅保存在当前浏览器'],['<a href="/identity">身份与关联</a><button id="signout">退出登录</button></header>','北京时间 · Easy!Appointments 联调环境'],$html);exit;
+  $identityLink=$who['kind']==='elder'
+   ? '<a class="mailbox-link" href="/identity"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 11 12 3l9 8M5 10v11h5v-7h4v7h5V10"/></svg>家庭信箱<span id="family-inbox" aria-live="polite"></span></a>'
+   : '<a href="/identity">身份与关联</a>';
+  echo str_replace(['</header>','演示家庭 · 数据仅保存在当前浏览器'],[$identityLink.'<button id="signout">退出登录</button></header>','北京时间 · Easy!Appointments 联调环境'],$html);exit;
  }
  if(preg_match('~^/admin-ui/assets/([\w.-]+\.(js|css))$~D',$path,$asset)){
   requireRole('admin');header('Content-Type: '.($asset[2]==='js'?'text/javascript':'text/css'));readfile(__DIR__.'/admin/dist/assets/'.$asset[1]);exit;
  }
+ if($path==='/appointment-summary.mjs'){header('Content-Type: text/javascript');readfile($portal.'appointment-summary.mjs');exit;}
  if($path==='/student-service.mjs'){header('Content-Type: text/javascript');readfile(__DIR__.'/../../student-app/service.mjs');exit;}
  if(in_array($path,['/companion.js','/companion-api.js','/desk.js'])){header('Content-Type: text/javascript');readfile($path==='/desk.js'?__DIR__.'/desk.js':$portal.basename($path));exit;}
  if(!$who)fail(401,'请登录');
  $uid=$who['uid'];$kind=$who['kind'];
  if($header=$_SERVER['HTTP_X_PAGE_ROLE']??null)if($header!==$kind)fail(412,'请重新进入当前身份首页');
+ require __DIR__.'/chat.php';
  if($path==='/api/me'){
-  $linked=rows('SELECT s.username FROM ea_companion_links l JOIN ea_user_settings s ON s.id_users=l.elder WHERE family=?',[$uid]);
+  $linked=rows('SELECT s.username,m.alias FROM ea_companion_links l JOIN ea_companion_members m ON m.uid=l.elder JOIN ea_user_settings s ON s.id_users=l.elder WHERE family=?',[$uid]);
   $svc=one("SELECT name,location,price,currency FROM ea_services WHERE name='社区聊天陪伴'");
-  reply(['role'=>$kind,'username'=>$who['username'],'name'=>$who['alias'],'recipients'=>array_column($linked,'username'),'service'=>$svc]);
+  reply(['role'=>$kind,'username'=>$who['username'],'name'=>$who['alias'],'recipientNames'=>array_column($linked,'alias','username'),'recipients'=>array_column($linked,'username'),'service'=>$svc]);
  }
  if(preg_match('~^/(?:ea-)?api/v1/companionship/appointments(?:/[a-zA-Z0-9_-]+)?$~D',$path)&&$method==='GET'){
   requireRole('admin');if((int)$who['id_roles']!==1)fail(403,'需要管理员权限');

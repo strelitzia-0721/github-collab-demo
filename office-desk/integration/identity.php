@@ -1,4 +1,12 @@
 <?php
+function elderLinkCode($elder){
+ while(true){
+  $existing=one('SELECT code FROM ea_companion_link_codes WHERE elder=?',[$elder]);
+  if($existing)return $existing['code'];
+  $code=strtoupper(bin2hex(random_bytes(5)));
+  if(query('INSERT IGNORE INTO ea_companion_link_codes(elder,code) VALUES(?,?)',[$elder,$code])->rowCount())return $code;
+ }
+}
 function saveCard($name,$encoded){
  $pic=is_string($encoded)&&strlen($encoded)<2800000?base64_decode($encoded,true):false;
  $info=$pic?@getimagesizefromstring($pic):false;
@@ -29,7 +37,11 @@ if($path==='/api/identity'){
  if($write){
   $name=$d['username']??'';
   if($kind==='family'){
-   $elder=one("SELECT uid FROM ea_companion_members m JOIN ea_user_settings s ON s.id_users=m.uid WHERE username=? AND kind='elder'",[$name]);if(!$elder)fail(404,'未找到老人账号');
+   if(isset($d['code'])){
+    $code=strtoupper(trim((string)$d['code']));
+    $elder=preg_match('/^[A-F0-9]{10}$/D',$code)?one("SELECT m.uid FROM ea_companion_link_codes c JOIN ea_companion_members m ON m.uid=c.elder WHERE c.code=? AND m.kind='elder'",[$code]):null;
+    if(!$elder)fail(404,'关联码无效，请与老人核对');
+   }else $elder=one("SELECT uid FROM ea_companion_members m JOIN ea_user_settings s ON s.id_users=m.uid WHERE username=? AND kind='elder'",[$name]);if(!$elder)fail(404,'未找到老人账号');
    if(one('SELECT family FROM ea_companion_links WHERE family=? AND elder=?',[$id,$elder['uid']]))fail(409,'已经关联');
    query('INSERT IGNORE INTO ea_companion_invites VALUES(?,?)',[$id,$elder['uid']]);
   }elseif($kind==='elder'){
@@ -52,5 +64,5 @@ if($path==='/api/identity'){
  'elder'=>rows('SELECT s.username FROM ea_companion_invites i JOIN ea_user_settings s ON s.id_users=i.family WHERE elder=?',[$id]),
  'admin'=>rows("SELECT s.username,t.verification,m.community FROM ea_companion_members m JOIN ea_user_settings s ON s.id_users=m.uid JOIN ea_companion_signups t ON t.username COLLATE utf8mb4_unicode_ci=s.username JOIN ea_companion_cards c ON c.username=t.username WHERE kind='student' AND approved=0 ORDER BY s.username"),
  'family'=>rows('SELECT s.username FROM ea_companion_invites i JOIN ea_user_settings s ON s.id_users=i.elder WHERE family=?',[$id]),default=>[]};
- reply(['role'=>$kind,'approved'=>(bool)$who['approved'],'hasCard'=>$kind==='student' && (bool)one('SELECT username FROM ea_companion_cards WHERE username=?',[$who['username']]),'items'=>$items]);
+ reply(['linkCode'=>$kind==='elder'?elderLinkCode($id):null,'role'=>$kind,'approved'=>(bool)$who['approved'],'hasCard'=>$kind==='student' && (bool)one('SELECT username FROM ea_companion_cards WHERE username=?',[$who['username']]),'items'=>$items]);
 }

@@ -1,30 +1,42 @@
-/* Soft evening light around the existing companion illustrations. */
+:root {
+  --ink: #422f29;
+  --teal: #873f30;
+  --paper: #fffaf3;
+  --line: #e2cfc0;
+}
+#view > h1, .login form h2 { color: #6b3429; }
+#view article { background: linear-gradient(130deg, #fffdf8, #fcf0e4); }
+button.primary, .login button { color: white; background: #873f30; border-color: #873f30; }
+button.primary:hover, .login button:hover { background: #713226; }
+#view nav { display:flex; flex-wrap:wrap; gap:8px; }
+#view nav button { color:#713b30; border-color:#d9b6a0; background:#fff6eb; }
+
 body {
-  background-color: #faf7ee;
-  background-image: radial-gradient(ellipse at 100% 0, #f7dfba 0, transparent 44%),
-                    linear-gradient(150deg, #fbf8ee 35%, #e4eee5);
+  background-color: #fbf4e9;
+  background-image: radial-gradient(ellipse at 100% 0, #f4d4ae 0, transparent 44%),
+                    linear-gradient(150deg, #fff9f0 35%, #f6e6d8);
   min-height: 100vh;
 }
 body.login {
   background: radial-gradient(ellipse at 13% 20%, #f6d7aa, transparent 44%),
-              radial-gradient(ellipse at 86% 86%, #c4d9c7, transparent 50%), #faf5e8;
+              radial-gradient(ellipse at 86% 86%, #ebc6b7, transparent 50%), #faf5e8;
 }
 .login main { border: 1px solid #fff9eb; box-shadow: 0 24px 70px #374b3825; }
 .login form { border-radius: 0; }
 header { flex-wrap: wrap; }
-header a, .login form a { color: #205b50; text-underline-offset: .22em; }
+header a, .login form a { color: #824332; text-underline-offset: .22em; }
 #view > h1 {
   padding: clamp(18px, 4vw, 36px);
   border-radius: 22px;
   background: radial-gradient(circle at 90% 29%, #f2c37a 0 14px, transparent 15px),
-              radial-gradient(ellipse at 100% 150%, #83ac99 0 33%, transparent 34%),
-              radial-gradient(ellipse at 85% 140%, #b7cdb6 0 36%, transparent 37%), #eef1df;
+              radial-gradient(ellipse at 100% 150%, #bd816b 0 33%, transparent 34%),
+              radial-gradient(ellipse at 85% 140%, #dcac88 0 36%, transparent 37%), #fae9d2;
 }
-article { border-color: #c4d5c8; box-shadow: 0 6px 20px #2d4a3310; }
+article { border-color: #e4ccba; box-shadow: 0 6px 20px #2d4a3310; }
 article button.primary, button.primary { box-shadow: 0 3px 8px #214c3e24; }
 #view button + button { margin-inline-start: 4px; }
 #view .actions button { margin-inline-start: 0; }
-footer { padding-top: 14px; border-top: 1px solid #c7d6c8; }
+footer { padding-top: 14px; border-top: 1px solid #dfcbbb; }
 @media (max-width: 520px) {
   #view > h1 { padding-right: 44px; }
   header a { font-size: 16px; }
@@ -36,9 +48,36 @@ footer { padding-top: 14px; border-top: 1px solid #c7d6c8; }
   padding: 6px 2px;
   border: 0;
   background: transparent;
-  color: #496359;
+  color: #725343;
   font-size: 16px;
   font-weight: normal;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+header .mailbox-link { display:inline-flex; align-items:center; gap:5px; min-height:44px; color:#725343; font-size:16px; text-decoration:none; }
+.mailbox-link:hover { text-decoration:underline; }
+#family-inbox:not(:empty) { padding:0 5px; border-radius:8px; background:#f4dcca; font-size:13px; }
+#family-inbox:empty { display:none; }
+
+.booking-choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:12px; margin:18px 0; }
+.booking-choices button { min-height:64px; font-size:20px; }
+.next-visit article { border-inline-start:5px solid #ad6045; }
+.relative-card > h2 { color:#713b30; margin-top:0; }
+.relative-card > button { margin-top:10px; }
+
+.student-heading, #view nav button { display:flex;align-items:center;gap:9px }
+.student-motif { display:inline-grid;place-items:center;width:36px;height:36px;flex:none;border-radius:12px;color:#85422f;background:#f6dac3 }
+.student-motif svg { width:23px;height:23px }
+.student-motif.slots {background:#f4e4b9;color:#715023}
+.student-motif.mine,.student-motif.next {background:#dde9dc;color:#345947}
+.student-motif.guide {background:#eadfe8;color:#684662}
+#view nav .student-motif {width:26px;height:26px;border-radius:8px}
+#view nav .student-motif svg {width:19px;height:19px}
+
+.elder-label { display:inline-flex;align-items:center;gap:.55em }
+.elder-icon { display:inline-grid;place-items:center;flex:none;width:1.85em;height:1.85em;border-radius:.6em;background:#f6dec8;color:#78462e }
+.elder-icon svg { width:1.16em;height:1.16em }
+.elder-icon.visit { background:#e1ecdd;color:#365a43 }
+.elder-icon.sun,.elder-icon.confirm { background:#fff0cb;color:#79511f }
+.elder-icon.history { background:transparent;color:inherit;width:1.2em }
