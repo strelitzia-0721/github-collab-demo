@@ -3,7 +3,7 @@ const current=await api(null,'/api/me');
 export const myLogin=current.username; people[current.role]=current.name; people[myLogin]=current.name;
 export const links={family:current.recipients,elder:[]};
 export const catalog={services:[current.service.name],places:[current.service.location],fee:current.service.price,currency:current.service.currency};
-export const labels={pending:'等待老人确认',confirmed:'等待学生接单',accepted:'已接单',rejected:'老人已拒绝'};
+export const labels={pending:'等待老人确认',confirmed:'等待学生接单',accepted:'已接单',completed:'服务已完成',cancelled:'已取消',rejected:'老人已拒绝'};
 async function api(actor,path,data){
   const response=await fetch(path,{method:data?'POST':'GET',headers:{'Content-Type':'application/json',...(actor?{'X-Page-Role':actor}:{})},body:data?JSON.stringify(data):undefined});
   if(response.status===401||response.status===412){location.replace('/');throw Error('请重新登录')}

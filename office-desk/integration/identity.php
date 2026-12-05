@@ -10,7 +10,7 @@ if($path==='/api/student-card' && !$write){
  $row=one('SELECT photo FROM ea_companion_cards WHERE username=?',[$_GET['username']??'']);if(!$row)fail(404,'尚未提交学生证');
  header('Content-Type: image/jpeg');header('X-Content-Type-Options: nosniff');echo $row['photo'];exit;
 }
-if ($path==='/identity' && !$write){readfile(__DIR__.'/identity.html');exit;}
+if ($path==='/identity' && !$write){readfile(__DIR__.((($who['kind']??'')==='admin')?'/admin/dist/index.html':'/identity.html'));exit;}
 if ($path==='/api/register' && $write){
  if($who)fail(409,'请先退出当前账号');
  $name=trim($d['username']??'');$pw=$d['password']??'';$kind=$d['role']??'';$proof=trim($d['verification']??'');
@@ -35,16 +35,22 @@ if($path==='/api/identity'){
   }elseif($kind==='elder'){
    $db->beginTransaction();$family=one('SELECT i.family FROM ea_companion_invites i JOIN ea_user_settings s ON s.id_users=i.family WHERE elder=? AND username=? FOR UPDATE',[$id,$name]);if(!$family)fail(404,'申请已处理');
    if($d['accept']===true)query('INSERT IGNORE INTO ea_companion_links VALUES(?,?)',[$family['family'],$id]);query('DELETE FROM ea_companion_invites WHERE family=? AND elder=?',[$family['family'],$id]);$db->commit();
-  }elseif($kind==='student' && !$who['approved']){saveCard($who['username'],$d['card']??null);
+  }elseif($kind==='student' && !$who['approved']){
+   $db->beginTransaction();
+   if(one('SELECT approved FROM ea_companion_members WHERE uid=? FOR UPDATE',[$id])['approved'])fail(409,'认证已通过');
+   saveCard($who['username'],$d['card']??null);
+   $db->commit();
   }elseif($kind==='admin' && (int)$who['id_roles']===1){
    $db->beginTransaction();$student=one("SELECT m.uid FROM ea_companion_members m JOIN ea_user_settings s ON s.id_users=m.uid WHERE username=? AND kind='student' AND approved=0 FOR UPDATE",[$name]);if(!$student)fail(404,'没有待审核申请');
+   if(!is_bool($d['accept']??null))fail(400,'请选择通过或退回');
    if(!query('DELETE FROM ea_companion_cards WHERE username=?',[$name])->rowCount())fail(409,'请等待学生提交学生证');
-   query('UPDATE ea_companion_members SET approved=1 WHERE uid=?',[$student['uid']]);query("INSERT IGNORE INTO ea_services_providers SELECT ?,id FROM ea_services WHERE name='社区聊天陪伴'",[$student['uid']]);$db->commit();
+   if($d['accept']){query('UPDATE ea_companion_members SET approved=1 WHERE uid=?',[$student['uid']]);query("INSERT IGNORE INTO ea_services_providers SELECT ?,id FROM ea_services WHERE name='社区聊天陪伴'",[$student['uid']]);}
+   $db->commit();
   }else fail(403,'没有处理权限');
  }
  $items=match($kind){
  'elder'=>rows('SELECT s.username FROM ea_companion_invites i JOIN ea_user_settings s ON s.id_users=i.family WHERE elder=?',[$id]),
- 'admin'=>rows("SELECT s.username,t.verification FROM ea_companion_members m JOIN ea_user_settings s ON s.id_users=m.uid JOIN ea_companion_signups t ON t.username COLLATE utf8mb4_unicode_ci=s.username WHERE kind='student' AND approved=0"),
+ 'admin'=>rows("SELECT s.username,t.verification,m.community FROM ea_companion_members m JOIN ea_user_settings s ON s.id_users=m.uid JOIN ea_companion_signups t ON t.username COLLATE utf8mb4_unicode_ci=s.username JOIN ea_companion_cards c ON c.username=t.username WHERE kind='student' AND approved=0 ORDER BY s.username"),
  'family'=>rows('SELECT s.username FROM ea_companion_invites i JOIN ea_user_settings s ON s.id_users=i.elder WHERE family=?',[$id]),default=>[]};
- reply(['role'=>$kind,'approved'=>(bool)$who['approved'],'items'=>$items]);
+ reply(['role'=>$kind,'approved'=>(bool)$who['approved'],'hasCard'=>$kind==='student' && (bool)one('SELECT username FROM ea_companion_cards WHERE username=?',[$who['username']]),'items'=>$items]);
 }

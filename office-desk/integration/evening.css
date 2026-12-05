@@ -29,3 +29,16 @@ footer { padding-top: 14px; border-top: 1px solid #c7d6c8; }
   #view > h1 { padding-right: 44px; }
   header a { font-size: 16px; }
 }
+
+.history-entry { margin-top: 22px; }
+.history-entry button {
+  min-height: 44px;
+  padding: 6px 2px;
+  border: 0;
+  background: transparent;
+  color: #496359;
+  font-size: 16px;
+  font-weight: normal;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
