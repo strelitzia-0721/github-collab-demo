@@ -59,6 +59,7 @@ try{
   $identityLink=$who['kind']==='elder'
    ? '<a class="mailbox-link" href="/identity"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 11 12 3l9 8M5 10v11h5v-7h4v7h5V10"/></svg>家庭信箱<span id="family-inbox" aria-live="polite"></span></a>'
    : '<a href="/identity">身份与关联</a>';
+  if($who['kind']==='student')$identityLink='<a class="guide-link" href="/student-guide"><span aria-hidden="true">📖</span> 服务指南</a>'.$identityLink;
   echo str_replace(['</header>','演示家庭 · 数据仅保存在当前浏览器'],[$identityLink.'<button id="signout">退出登录</button></header>','北京时间 · Easy!Appointments 联调环境'],$html);exit;
  }
  if(preg_match('~^/admin-ui/assets/([\w.-]+\.(js|css))$~D',$path,$asset)){
@@ -71,6 +72,7 @@ try{
  $uid=$who['uid'];$kind=$who['kind'];
  if($header=$_SERVER['HTTP_X_PAGE_ROLE']??null)if($header!==$kind)fail(412,'请重新进入当前身份首页');
  require __DIR__.'/chat.php';
+ if($path==='/student-guide' && $method==='GET'){requireRole('student');readfile(__DIR__.'/student-guide.html');exit;}
  if($path==='/api/me'){
   $linked=rows('SELECT s.username,m.alias FROM ea_companion_links l JOIN ea_companion_members m ON m.uid=l.elder JOIN ea_user_settings s ON s.id_users=l.elder WHERE family=?',[$uid]);
   $svc=one("SELECT name,location,price,currency FROM ea_services WHERE name='社区聊天陪伴'");
