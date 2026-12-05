@@ -30,7 +30,7 @@ function rowByHash($hash){return one(ORDER_SELECT.' WHERE a.hash=?',[$hash]);}
 try{
  $path=parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH);$method=$_SERVER['REQUEST_METHOD'];$write=$method==='POST';$d=[];
  if($write){
-  if(($_SERVER['HTTP_ORIGIN']??'')!=='http://'.$_SERVER['HTTP_HOST']||!str_starts_with($_SERVER['CONTENT_TYPE']??'','application/json'))fail(403,'请求来源无效');
+  if(!in_array($_SERVER['HTTP_ORIGIN']??'',array_filter(['http://'.$_SERVER['HTTP_HOST'],getenv('COMPANION_PUBLIC_ORIGIN')]),true)||!str_starts_with($_SERVER['CONTENT_TYPE']??'','application/json'))fail(403,'请求来源无效');
   $d=json_decode(file_get_contents('php://input'),true);if(!is_array($d))fail(400,'请求格式错误');
  }
  $who=one('SELECT m.*,s.username,u.id_roles FROM ea_companion_members m JOIN ea_user_settings s ON s.id_users=m.uid JOIN ea_users u ON u.id=m.uid WHERE uid=?',[$_SESSION['uid']??0]);
@@ -69,7 +69,7 @@ try{
  if(preg_match('~^/(?:ea-)?api/v1/companionship/appointments(?:/[a-zA-Z0-9_-]+)?$~D',$path)&&$method==='GET'){
   requireRole('admin');if((int)$who['id_roles']!==1)fail(403,'需要管理员权限');
   $token=one("SELECT value FROM ea_settings WHERE name='api_token' ORDER BY id DESC LIMIT 1");
-  $_SERVER['HTTP_AUTHORIZATION']='Bearer '.$token['value'];$_SERVER['REQUEST_URI']=preg_replace('~^/ea-api~','/api',$_SERVER['REQUEST_URI']);$_SERVER['SCRIPT_NAME']='/index.php';chdir(__DIR__.'/../backend');require 'index.php';exit;
+  $_SERVER['HTTP_AUTHORIZATION']='Bearer '.$token['value'];$_SERVER['REQUEST_URI']=preg_replace('~^/ea-api~','/api',$_SERVER['REQUEST_URI']);$_SERVER['SCRIPT_NAME']='/index.php';chdir($backend);require 'index.php';exit;
  }
  if($path==='/api/slots'){
   requireRole('student');if($write){intervalInput($d);if(($d['community']??'')!==$who['community'])fail(400,'请选择已审核的服务社区');
