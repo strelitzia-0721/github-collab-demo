@@ -3,8 +3,20 @@
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/';
 
 if (in_array($uri, ['/companion.html', '/elder.html', '/family.html', '/student.html', '/companion-entry.html'], true)) {
-    $origin = rtrim(getenv('COMPANION_PUBLIC_ORIGIN') ?: 'http://127.0.0.1:18960', '/');
-    header('Location: ' . $origin . ($uri === '/companion.html' ? '/' : $uri));
+    $origin = getenv('COMPANION_PUBLIC_ORIGIN');
+
+    if (!$origin) {
+        $host = $_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? 'localhost';
+
+        if (preg_match('/^(.*)-\d+\.app\.github\.dev$/i', $host, $matches)) {
+            // Codespaces：换成 18960 端口的公网域名
+            $origin = 'https://' . $matches[1] . '-18960.app.github.dev';
+        } else {
+            $origin = 'http://' . $host . ':18960';
+        }
+    }
+
+    header('Location: ' . rtrim($origin, '/') . ($uri === '/companion.html' ? '/' : $uri));
     return true;
 }
 if (strpos($uri, '/ea-api/') === 0) {

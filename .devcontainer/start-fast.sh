@@ -47,9 +47,19 @@ cd "$APP/portal" && setsid env PHP_CLI_SERVER_WORKERS=6 php -S 0.0.0.0:9000 -t .
 
 echo "==> Vben 管理台由 8080 提供：/admin/"
 
+# 智伴夕阳四端（本地演示服务，公网模式）
+if [ -f "$APP/companion-dev/server.cjs" ]; then
+  echo "==> 启动智伴夕阳四端 :18960"
+  (cd "$APP/companion-dev" && setsid env COMPANION_PORT=18960 COMPANION_ALLOW_PUBLIC=1 \
+      COMPANION_FAMILY_PASSWORD="${COMPANION_FAMILY_PASSWORD:-family123}" \
+      COMPANION_ELDER_PASSWORD="${COMPANION_ELDER_PASSWORD:-elder123}" \
+      COMPANION_STUDENT_PASSWORD="${COMPANION_STUDENT_PASSWORD:-student123}" \
+      node server.cjs > /tmp/companion.log 2>&1 < /dev/null &)
+fi
+
 sleep 4
 echo "---- 状态 ----"
-for p in 8080 9000; do
+for p in 8080 9000 18960; do
   code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 "http://127.0.0.1:${p}/" || echo 000)
   echo "${p} => ${code}"
 done

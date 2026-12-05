@@ -27,7 +27,11 @@ const assets = {'/family.html':'text/html','/elder.html':'text/html','/student.h
 http.createServer(async(req,res)=>{
   function json(code,value){res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(value));}
   try{
-    if(!['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host)) return json(403,{message:'仅支持本机测试'});
+    const allowPublic = process.env.COMPANION_ALLOW_PUBLIC === '1';
+    const loopbackHosts = ['127.0.0.1:' + port, 'localhost:' + port];
+    if (!allowPublic && !loopbackHosts.includes(req.headers.host)) {
+      return json(403, {message: '仅支持本机测试'});
+    }
     const url=new URL(req.url,'http://'+req.headers.host);
     const token=(req.headers.cookie||'').split(';').map(c=>c.trim()).find(c=>c.startsWith(cookieName+'='))?.slice(cookieName.length+1);
     const session=sessions.get(token);
@@ -47,7 +51,13 @@ http.createServer(async(req,res)=>{
     }
     let data={};
     if(req.method==='POST'){
-      if(req.headers.origin!=='http://'+req.headers.host || req.headers['content-type']!=='application/json')reject(403,'请求来源无效');
+      const allowedOrigins = ['http://' + req.headers.host];
+      if (allowPublic) {
+        allowedOrigins.push('https://' + req.headers.host);
+      }
+      if (!allowedOrigins.includes(req.headers.origin) || req.headers['content-type'] !== 'application/json') {
+        reject(403, '请求来源无效');
+      }
       let body='';for await(const part of req){body+=part;if(body.length>8192)reject(413,'请求过长');}data=JSON.parse(body);
     }
     if(file==='/api/login' && req.method==='POST'){
