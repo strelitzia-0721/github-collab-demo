@@ -1,5 +1,5 @@
 import {appointmentSummary} from './appointment-summary.mjs';
-import {myLogin,people,links,catalog,labels,list,create,decide,claim} from './companion-api.js';
+import {rateService,closeService,myLogin,people,links,catalog,labels,list,create,decide,claim} from './companion-api.js';
 const role=document.body.dataset.role || new URLSearchParams(location.search).get('role'); const actor=['elder','student'].includes(role)?role:'family';
 const view=document.querySelector('#view'), error=document.querySelector('#error');
 document.querySelector('#account').textContent=people[actor];
@@ -15,6 +15,34 @@ function contact(o){return actor==='elder'&&o.status==='accepted'?'<p><a href="/
 function noteBlock(order){
   return order.familyNote?'<p><strong>家属留言</strong>　'+escape(order.familyNote)+'</p>':'';
 }
+function reviews(o){
+ if(o.status!=='completed')return '';
+ const entries=Object.entries(o.reviews||{}).map(([role,r])=>'<p><b>'+(role==='elder'?'老人评价':'代约家属评价')+' · '+Number(r.stars)+' 星</b><br>'+r.tags.map(escape).join(' · ')+' '+escape(r.comment)+'</p>').join('');
+ const allowed=actor==='elder'?o.recipient===myLogin:o.creator===myLogin&&o.recipient!==myLogin;
+ return entries+(allowed&&!o.reviews?.[actor]?'<div data-id="'+escape(o.id)+'">'+btn('rate','评价这次陪伴')+'</div>':'');
+}
+function ratingForm(id){
+ const tags=['准时到达','耐心倾听','沟通清楚','希望更准时','希望多些沟通'];
+ show('<h1>评价这次陪伴</h1><form class="rating"><fieldset><legend>这次陪伴，您满意吗？</legend><div class="stars">'+
+ [1,2,3,4,5].map(n=>'<label><input required type="radio" name="stars" value="'+n+'"><span aria-hidden="true">★</span>'+n+'星</label>').join('')+
+ '</div><p role="status"></p></fieldset><fieldset><legend>哪些方面想说一说？（选填）</legend>'+tags.map(t=>'<label><input type="checkbox" name="tag" value="'+t+'">'+t+'</label>').join('')+'</fieldset><label>留言（选填）<textarea name="comment" maxlength="300" rows="3"></textarea></label><button class="primary">提交评价</button></form>'+btn('home','返回首页'));
+ const form=view.querySelector('form');
+ form.onchange=()=>{const n=Number(form.elements.stars.value);form.querySelector('[role=status]').textContent=['','很不满意','不太满意','一般','满意','非常满意'][n];};
+ form.onsubmit=async e=>{e.preventDefault();const button=form.querySelector('button');if(button.disabled)return;button.disabled=true;
+ try{const data=new FormData(form);detail(await rateService(actor,id,{stars:Number(data.get('stars')),tags:data.getAll('tag'),comment:data.get('comment')}));}
+ catch(ex){error.textContent=ex.message;button.disabled=false}};
+}
+function closureInfo(o){
+ const c=o.closure;
+ if(!c)return '';
+ if(c.completedAt)return '<p>服务完成时间 · '+escape(c.completedAt)+'</p>';
+ return '<p>学生提交结束 · '+escape(c.submittedAt)+'</p>'+(c.feedback?'<p>问题反馈：'+escape(c.feedback)+'</p>':'');
+}
+function closureActions(o){
+ if(actor!=='elder'||o.status!=='accepted'||!o.closure?.submittedAt)return '';
+ return '<div class="actions" data-id="'+escape(o.id)+'">'+btn('finish',o.closure.feedback?'问题已解决，确认完成':'确认服务已完成',true)+
+ '<details><summary>服务有问题</summary><label>问题说明<textarea maxlength="300" rows="3"></textarea></label>'+btn('feedback','提交问题反馈')+'</details></div>';
+}
 function familyFeedback(order){
   if(order.creator===order.recipient)return '';
   const name=escape(order.recipientName||order.recipient);
@@ -27,14 +55,14 @@ function card(o){
   if(actor==='elder' && o.status==='pending'){
     return `<article><p class="status">等待老人确认</p><p>家属${escape(o.creatorName||people[o.creator]||o.creator)}为您预约了陪伴</p>${noteBlock(o)}<h2>${summary(o)}</h2><div class="actions" data-id="${escape(o.id)}">${btn('yes','同意这次陪伴',true)}${btn('no','这次不方便')}</div><small style="overflow-wrap:anywhere">订单号 ${escape(o.id)}</small></article>`;
   }
-  return `<article><p class="status">${escape((o.statusLabel||labels[o.status])||'状态待更新')}</p>${o.matchState==='no_candidate'?'<p>当前没有学生能覆盖整个服务时段。您可以稍后刷新预约，或联系社区协助调整时间。</p>':''}<p>${summary(o)}</p><p>服务对象 · ${escape(o.recipientName||people[o.recipient]||o.recipient)}</p>${contact(o)}${noteBlock(o)}${actor==='family'?familyFeedback(o):''}<small style="overflow-wrap:anywhere">订单号 ${escape(o.id)}</small>${o.status==='accepted'&&o.studentName?'<p>接单学生 · '+escape(o.studentName)+'</p>':''}${o.status==='pending'&&actor===o.recipient?`<div class="actions" data-id="${escape(o.id)}">${btn('yes','同意这次陪伴',true)}${btn('no','这次不方便')}</div>`:''}${actor==="student"&&o.status==="confirmed"?`<div data-id="${escape(o.id)}">${btn("claim","接下这单",true)}</div>`:""}</article>`}
+  return `<article><p class="status">${escape((o.statusLabel||labels[o.status])||'状态待更新')}</p>${o.matchState==='no_candidate'?'<p>当前没有学生能覆盖整个服务时段。您可以稍后刷新预约，或联系社区协助调整时间。</p>':''}<p>${summary(o)}</p><p>服务对象 · ${escape(o.recipientName||people[o.recipient]||o.recipient)}</p>${contact(o)}${closureInfo(o)}${closureActions(o)}${reviews(o)}${noteBlock(o)}${actor==='family'?familyFeedback(o):''}<small style="overflow-wrap:anywhere">订单号 ${escape(o.id)}</small>${o.status==='accepted'&&o.studentName?'<p>接单学生 · '+escape(o.studentName)+'</p>':''}${o.status==='pending'&&actor===o.recipient?`<div class="actions" data-id="${escape(o.id)}">${btn('yes','同意这次陪伴',true)}${btn('no','这次不方便')}</div>`:''}${actor==="student"&&o.status==="confirmed"?`<div data-id="${escape(o.id)}">${btn("claim","接下这单",true)}</div>`:""}</article>`}
 const roleNames={family:'家属',elder:'老人',student:'学生'};
 async function home(){renderHome(await list(actor))}
 function familyCard(order){
   const date=new Date(order.date+'T12:00:00');
   const day=date.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'});
-  const status=order.expired?'已超过最晚开始时间':order.status==='accepted'&&order.studentName?order.studentName+'已接单':(order.statusLabel||labels[order.status])||'状态待更新';
-  return `<article><p>服务对象 · ${escape(order.recipientName||order.recipient)}</p><h2 style="margin:0 0 10px">${escape(status)}</h2>${familyFeedback(order)}<p>${summary(order)}</p><p>${escape(order.place)} · ${escape(order.service)}</p><div data-id="${escape(order.id)}">${btn('refresh-detail','查看详情')}</div></article>`;
+  const status=order.expired?'已超过最晚开始时间':order.status==='accepted'&&!order.closure&&order.studentName?order.studentName+'已接单':(order.statusLabel||labels[order.status])||'状态待更新';
+  return `<article><p>服务对象 · ${escape(order.recipientName||order.recipient)}</p><h2 style="margin:0 0 10px">${escape(status)}</h2>${familyFeedback(order)}${closureInfo(order)}<p>${summary(order)}</p><p>${escape(order.place)} · ${escape(order.service)}</p><div data-id="${escape(order.id)}">${btn('refresh-detail','查看详情')}</div></article>`;
 }
 function startOf(order){
   return Date.parse(order.date+'T'+order.start+':00+08:00');
@@ -104,7 +132,7 @@ function renderHome(rows){
       if(recent)shown.add(recent.id);
       const book='<button data-action="relative" data-recipient="'+escape(login)+'">为家人预约</button>';
       return '<article class="relative-card"><h2>'+name+'</h2>'+
-        (recent?'<p class="status">'+escape(recent.statusLabel||labels[recent.status])+'</p><p>'+summary(recent)+'</p>'+familyFeedback(recent)+
+        (recent?'<p class="status">'+escape(recent.statusLabel||labels[recent.status])+'</p><p>'+summary(recent)+'</p>'+familyFeedback(recent)+closureInfo(recent)+
          (recent.studentName?'<p>接单学生 · '+escape(recent.studentName)+'</p>':'')+
          '<div data-id="'+escape(recent.id)+'">'+btn('refresh-detail','查看进展',true)+'</div>':'<p>暂无预约安排。</p>')+book+'</article>';
     }).join('');
@@ -133,6 +161,15 @@ view.addEventListener('click',async e=>{
  const button=e.target.closest('[data-action]');if(!button||busy)return;
  busy=true;button.disabled=true;
  try{switch(button.dataset.action){
+ case 'rate':ratingForm(button.closest('[data-id]').dataset.id);break;
+ case 'finish':case 'feedback':{
+   const action=button.dataset.action;
+   const container=button.closest('[data-id]');
+   const feedback=container.querySelector('textarea').value.trim();
+   if(action==='feedback'&&!feedback){throw Error('请先填写问题说明')}
+   const updated=await closeService(actor,container.dataset.id,{action:action==='finish'?'confirm':'feedback',feedback});
+   detail(updated);break;
+ }
  case 'claim':detail(await claim(actor,button.parentElement.dataset.id));break;
  case 'refresh-detail':{const rows=await list(actor);const order=rows.find(row=>row.id===button.parentElement.dataset.id);if(order) detail(order);else await home();break}
  case 'home':await home();break;

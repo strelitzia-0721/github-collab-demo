@@ -30,7 +30,7 @@ function dto($a){global $who;
  $candidate=$a['status']==='confirmed'&&!$urgent?eligible($a):null;
  $match=companionMatchState($a['status'],$urgent,$candidate);
  $expired=$urgent && in_array($a['status'],['pending','confirmed']) && $meta['latestStart']<=date('Y-m-d H:i:s');
- return ['matchState'=>$match,'statusLabel'=>companionStatusLabel($a['status'],$match,$expired),'recipientName'=>$meta['elder']['displayName']??$a['recipient_login'],'creatorName'=>$meta['initiator']['displayName']??$a['creator_login'],'elderDecision'=>$meta['elder']['confirmed']??null,'elderDecisionAt'=>$meta['elder']['confirmedAt']??null,'familyNote'=>in_array($who['kind'],['elder','family'],true)?($meta['familyNote']??''):'','bookingType'=>$urgent?'today':'scheduled','latestStart'=>$meta['latestStart']??null,'duration'=>$meta['duration']??null,'expired'=>$expired,'id'=>$a['hash'],'status'=>$a['status'],'service'=>$a['service'],'place'=>$a['location'],'community'=>'测试社区','date'=>substr($a['start_datetime'],0,10),'start'=>substr($a['start_datetime'],11,5),'end'=>substr($a['end_datetime'],11,5),'studentName'=>$a['student_name'],'recipient'=>$a['recipient_login'],'creator'=>$a['creator_login'],'fee'=>$a['price'],'currency'=>$a['currency'],'hasCandidate'=>$candidate];}
+ return ['reviews'=>$meta['reviews']??(object)[],'closure'=>$meta['closure']??null,'matchState'=>$match,'statusLabel'=>companionClosureLabel($a['status'],$meta['closure']??[],companionStatusLabel($a['status'],$match,$expired)),'recipientName'=>$meta['elder']['displayName']??$a['recipient_login'],'creatorName'=>$meta['initiator']['displayName']??$a['creator_login'],'elderDecision'=>$meta['elder']['confirmed']??null,'elderDecisionAt'=>$meta['elder']['confirmedAt']??null,'familyNote'=>in_array($who['kind'],['elder','family'],true)?($meta['familyNote']??''):'','bookingType'=>$urgent?'today':'scheduled','latestStart'=>$meta['latestStart']??null,'duration'=>$meta['duration']??null,'expired'=>$expired,'id'=>$a['hash'],'status'=>$a['status'],'service'=>$a['service'],'place'=>$a['location'],'community'=>'测试社区','date'=>substr($a['start_datetime'],0,10),'start'=>substr($a['start_datetime'],11,5),'end'=>substr($a['end_datetime'],11,5),'studentName'=>$a['student_name'],'recipient'=>$a['recipient_login'],'creator'=>$a['creator_login'],'fee'=>$a['price'],'currency'=>$a['currency'],'hasCandidate'=>$candidate];}
 function rowByHash($hash){return one(ORDER_SELECT.' WHERE a.hash=?',[$hash]);}
 try{
  $path=parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH);$method=$_SERVER['REQUEST_METHOD'];$write=$method==='POST';$d=[];
@@ -135,6 +135,50 @@ try{
   $hash=substr(bin2hex(random_bytes(12)),0,12);
   query('INSERT INTO ea_appointments(hash,book_datetime,create_datetime,update_datetime,start_datetime,end_datetime,id_services,id_users_customer,location,status,notes) VALUES(?,NOW(),NOW(),NOW(),?,?,?,?,?,?,?)',[$hash,$start,$end,$svc['id'],$recipient,$svc['location'],$status,json_encode(['companionship'=>$meta],JSON_UNESCAPED_UNICODE)]);
   query('INSERT INTO ea_companion_orders VALUES(?,?,?,?)',[$db->lastInsertId(),$uid,$recipient,$rid]);$db->commit();reply(dto(rowByHash($hash)),201);
+ }
+ if($write && preg_match('~^/api/orders/([a-zA-Z0-9_-]+)/review$~D',$path,$m)){
+  requireRole('family','elder');
+  $stars=$d['stars']??null;$tags=$d['tags']??[];$comment=$d['comment']??'';
+  $allowed=['准时到达','耐心倾听','沟通清楚','希望更准时','希望多些沟通'];
+  if(!is_int($stars)||$stars<1||$stars>5||!is_array($tags)||count($tags)>5||!is_string($comment)||mb_strlen($comment)>300)fail(400,'请选择1至5星，留言最多300字');
+  foreach($tags as $tag)if(!in_array($tag,$allowed,true))fail(400,'评价标签无效');
+  $db->beginTransaction();
+  $a=one(ORDER_SELECT.' WHERE a.hash=? FOR UPDATE',[$m[1]]);
+  if(!$a||($kind==='elder'?$a['recipient']!=$uid:($a['creator']!=$uid||$a['recipient']==$uid)))fail(403,'仅本单老人或代约家属可评价');
+  if($a['status']!=='completed')fail(409,'服务完成后可评价');
+  $notes=json_decode($a['notes'],true);
+  if(isset($notes['companionship']['reviews'][$kind]))fail(409,'您已评价过本次服务');
+  $notes['companionship']['reviews'][$kind]=['stars'=>$stars,'tags'=>array_values(array_unique($tags)),'comment'=>trim($comment),'at'=>date('Y-m-d H:i:s')];
+  query('UPDATE ea_appointments SET notes=?,update_datetime=NOW() WHERE id=?',[json_encode($notes,JSON_UNESCAPED_UNICODE),$a['id']]);
+  $db->commit();reply(dto(rowByHash($m[1])));
+ }
+ if($write && preg_match('~^/api/orders/([a-zA-Z0-9_-]+)/closure$~D',$path,$m)){
+  $action=$d['action']??'';
+  if(!in_array($action,['submit','confirm','feedback'],true))fail(400,'请选择结束操作');
+  requireRole($action==='submit'?'student':'elder');
+  $db->beginTransaction();
+  $a=one(ORDER_SELECT.' WHERE a.hash=? FOR UPDATE',[$m[1]]);
+  if(!$a)fail(404,'未找到预约');
+  if(($action==='submit'?$a['id_users_provider']:$a['recipient'])!=$uid)fail(403,'仅本单接单学生或服务对象可操作');
+  $notes=json_decode($a['notes'],true);
+  $closure=$notes['companionship']['closure']??[];
+  $status=$a['status'];$now=date('Y-m-d H:i:s');
+  if($status==='completed' && $action==='confirm' && isset($closure['completedAt'])){$db->commit();reply(dto($a));}
+  if($status!=='accepted')fail(409,'仅已接单预约可以确认结束');
+  if($action==='submit'){
+   if($a['start_datetime']>$now)fail(409,'尚未到预约开始时间');
+   $closure['submittedAt']??=$now;
+  }else{
+   if(empty($closure['submittedAt']))fail(409,'请等待学生提交服务结束');
+   if($action==='feedback'){
+    $text=$d['feedback']??null;
+    if(!is_string($text)||trim($text)===''||mb_strlen($text)>300)fail(400,'请填写1至300字的问题说明');
+    $closure['feedback']=trim($text);$closure['feedbackAt']=$now;
+   }else{$status='completed';$closure['completedAt']=$now;}
+  }
+  $notes['companionship']['closure']=$closure;
+  query('UPDATE ea_appointments SET status=?,notes=?,update_datetime=NOW() WHERE id=?',[$status,json_encode($notes,JSON_UNESCAPED_UNICODE),$a['id']]);
+  $db->commit();reply(dto(rowByHash($m[1])));
  }
  if($write&&preg_match('~^/api/orders/([a-zA-Z0-9_-]+)/(agree|decline|claim)$~D',$path,$m)){
   $claim=$m[2]==='claim';requireRole($claim?'student':'elder');$db->beginTransaction();

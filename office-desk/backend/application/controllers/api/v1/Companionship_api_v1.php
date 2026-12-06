@@ -209,7 +209,7 @@ class Companionship_api_v1 extends EA_Controller
             'elderlyDisplayName' => $elder_name ?: '未记录老人',
             'statusKey' => $status_key,
             'matchState' => $match,
-            'statusLabel' => companionStatusLabel($status_key, $match, $expired),
+            'statusLabel' => companionClosureLabel($status_key, $metadata['closure'] ?? [], companionStatusLabel($status_key, $match, $expired)),
             'statusRaw' => (string) ($row['status'] ?? ''),
             'studentDisplayName' => $student_name ?: null,
             'recommendedStudentDisplayName' => $provider_masked_name ?: null,

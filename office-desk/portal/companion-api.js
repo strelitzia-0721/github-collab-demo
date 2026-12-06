@@ -22,3 +22,6 @@ export const list=actor=>api(actor,'/api/orders');
 export const create=(actor,draft)=>api(actor,'/api/orders',draft);
 export const decide=(actor,id,agree)=>api(actor,'/api/orders/'+encodeURIComponent(id)+'/'+(agree?'agree':'decline'),{});
 export const claim=(actor,id)=>api(actor,'/api/orders/'+encodeURIComponent(id)+'/claim',{});
+export const closeService=(actor,id,data)=>api(actor,'/api/orders/'+encodeURIComponent(id)+'/closure',data);
+
+export const rateService=(actor,id,data)=>api(actor,'/api/orders/'+encodeURIComponent(id)+'/review',data);

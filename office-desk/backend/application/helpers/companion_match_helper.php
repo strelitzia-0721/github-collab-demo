@@ -20,3 +20,8 @@ function companionStatusLabel($status,$match,$expired=false){
  if($match==='no_candidate')return '暂无合适学生';
  return ['pending'=>'等待老人确认','confirmed'=>'等待学生接单','accepted'=>'已接单','rejected'=>'老人已拒绝','cancelled'=>'已取消','completed'=>'服务已完成','rescheduled'=>'已改期'][$status]??'状态待更新';
 }
+
+function companionClosureLabel($status,$closure,$fallback){
+ if($status!=='accepted'||empty($closure['submittedAt']))return $fallback;
+ return empty($closure['feedback'])?'等待老人确认结束':'老人已反馈问题';
+}
