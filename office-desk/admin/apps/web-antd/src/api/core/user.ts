@@ -21,7 +21,6 @@ export async function getUserInfoApi(): Promise<UserInfo> {
   const me = await response.json();
 
   return {
-    desc: 'Easy!Appointments 管理员',
     userId: String(me.id),
     username: me.username,
     realName: me.realName,
@@ -29,6 +28,5 @@ export async function getUserInfoApi(): Promise<UserInfo> {
     avatar: '',
     roles: [me.roleId === 1 ? 'super' : 'admin'],
     homePath: '/office/appointments',
-    token: accessStore.accessToken ?? '',
-  };
+  } as UserInfo;
 }

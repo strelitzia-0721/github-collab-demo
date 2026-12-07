@@ -1,4 +1,0 @@
-CREATE TABLE IF NOT EXISTS ea_companion_members(uid INT PRIMARY KEY,kind VARCHAR(16),approved BOOLEAN DEFAULT FALSE,community VARCHAR(64),alias VARCHAR(64), FOREIGN KEY(uid) REFERENCES ea_users(id)) ENGINE=InnoDB;
-CREATE TABLE IF NOT EXISTS ea_companion_links(family INT,elder INT,PRIMARY KEY(family,elder)) ENGINE=InnoDB;
-CREATE TABLE IF NOT EXISTS ea_companion_slots(uid INT,community VARCHAR(64),day DATE,start TIME,end TIME,PRIMARY KEY(uid,community,day)) ENGINE=InnoDB;
-CREATE TABLE IF NOT EXISTS ea_companion_orders(appointment INT PRIMARY KEY,creator INT,recipient INT,request_id VARCHAR(80),UNIQUE(creator,request_id),FOREIGN KEY(appointment) REFERENCES ea_appointments(id) ON DELETE CASCADE) ENGINE=InnoDB;

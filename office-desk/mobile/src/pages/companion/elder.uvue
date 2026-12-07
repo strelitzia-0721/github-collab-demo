@@ -1,5 +1,0 @@
-<template><view style="flex: 1"><web-view :src="url"></web-view></view></template>
-<script setup lang="uts">
-import { companionOrigin } from './endpoint.uts'
-const url = companionOrigin + '/elder.html'
-</script>

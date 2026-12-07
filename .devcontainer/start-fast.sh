@@ -47,11 +47,9 @@ cd "$APP/portal" && setsid env PHP_CLI_SERVER_WORKERS=6 php -S 0.0.0.0:9000 -t .
 
 echo "==> Vben 管理台由 8080 提供：/admin/"
 
-
-bash "$REPO_ROOT/.devcontainer/start-companion.sh" || exit 1
 sleep 4
 echo "---- 状态 ----"
-for p in 8080 9000 18960; do
+for p in 8080 9000; do
   code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 "http://127.0.0.1:${p}/" || echo 000)
   echo "${p} => ${code}"
 done

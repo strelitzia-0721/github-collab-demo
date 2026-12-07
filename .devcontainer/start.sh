@@ -36,7 +36,6 @@ cd "$APP/portal" && setsid env PHP_CLI_SERVER_WORKERS=6 php -S 0.0.0.0:9000 -t .
 echo "==> 启动 Vben 管理台 :5666"
 cd "$APP/admin" && nohup pnpm dev:antd > /tmp/vben.log 2>&1 &
 
-bash "$REPO_ROOT/.devcontainer/start-companion.sh" || exit 1
 sleep 6
 echo "---- 状态 ----"
 for p in 8080 9000; do

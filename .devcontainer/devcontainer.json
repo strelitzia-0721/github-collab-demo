@@ -1,7 +1,7 @@
 {
   "name": "office-desk",
   "build": { "dockerfile": "Dockerfile" },
-  "forwardPorts": [8080, 9000, 18960],
+  "forwardPorts": [8080, 9000],
   "portsAttributes": {
     "18960": { "label": "智伴夕阳 · 四端整合版", "onAutoForward": "notify" },
     "8080": { "label": "Easy!Appointments 前台/后台", "onAutoForward": "notify" },

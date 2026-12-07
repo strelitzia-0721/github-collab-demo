@@ -1,4 +1,4 @@
-import { baseRequestClient } from '#/api/request';
+import { baseRequestClient, requestClient } from '#/api/request';
 
 export namespace AuthApi {
   /** 登录接口参数 */
@@ -61,7 +61,7 @@ export async function refreshTokenApi() {
  * 退出登录
  */
 export async function logoutApi() {
-  // Easy!Appointments tokens are stateless and expire client-side.
+  return Promise.resolve();
 }
 
 /**

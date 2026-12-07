@@ -46,14 +46,8 @@
     <input id="date" type="date" />
     <label>开始时间</label>
     <input id="time" type="time" value="10:00" />
-    <label>家属姓名</label>
-    <input id="name" placeholder="王先生" />
-    <label>老人姓名</label>
-    <input id="elder" placeholder="李奶奶" />
-    <label>社区</label>
-    <input id="community" placeholder="幸福社区" />
-    <label>家属手机号</label>
-    <input id="phone" inputmode="tel" placeholder="13800000000" />
+    <label>姓名</label>
+    <input id="name" placeholder="张三" />
     <label>邮箱</label>
     <input id="email" placeholder="zhangsan@example.com" />
     <button id="submit" disabled>提交预约</button>
@@ -104,17 +98,10 @@ async function submit() {
   const date = document.getElementById('date').value;
   const time = document.getElementById('time').value || '10:00';
   const name = document.getElementById('name').value.trim();
-  const elder = document.getElementById('elder').value.trim();
-  const community = document.getElementById('community').value.trim();
-  const phone = document.getElementById('phone').value.trim();
   const email = document.getElementById('email').value.trim();
 
   if (!selected) return;
-  if (!date || !name || !elder || !community || !phone || !email) {
-    msg.className = 'msg err';
-    msg.textContent = '请填写日期、家属姓名、老人姓名、社区、手机号和邮箱';
-    return;
-  }
+  if (!date || !name || !email) { msg.className = 'msg err'; msg.textContent = '请填写日期、姓名和邮箱'; return; }
 
   btn.disabled = true; msg.className = 'msg'; msg.textContent = '提交中…';
 
@@ -126,7 +113,7 @@ async function submit() {
     const customer = await api('/customers', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ firstName: name, lastName: '家属', email, phone, address: '', city: community, state: '', zip: '', notes: '', timezone: 'Asia/Shanghai', language: 'chinese' }),
+      body: JSON.stringify({ firstName: name, lastName: '', email, phone: '', address: '', city: '', state: '', zip: '', notes: '', timezone: 'Asia/Shanghai', language: 'chinese' }),
     });
 
     const start = date + ' ' + time + ':00';
@@ -144,36 +131,13 @@ async function submit() {
         start,
         end,
         status: 'Booked',
-        notes: JSON.stringify({
-          companionship: {
-            statusKey: 'pending',
-            community,
-            initiator: {
-              displayName: name,
-              relation: '家属',
-            },
-            elder: {
-              displayName: elder,
-              confirmed: null,
-              confirmedAt: null,
-            },
-            student: {
-              displayName: null,
-              accepted: false,
-              acceptedAt: null,
-            },
-            userNote: '家属端预约',
-          },
-        }),
+        notes: '手机端提交',
       }),
     });
 
     msg.className = 'msg ok';
-    msg.innerHTML = `预约成功！<br>${selected.name} · ${start} - ${end.slice(11, 16)}<br>订单号：<strong>${appointment.hash}</strong>`;
+    msg.innerHTML = `预约成功！<br>${selected.name} · ${start} - ${end.slice(11, 16)}<br>预约编号 #${appointment.id}`;
     document.getElementById('name').value = '';
-    document.getElementById('elder').value = '';
-    document.getElementById('community').value = '';
-    document.getElementById('phone').value = '';
   } catch (e) {
     msg.className = 'msg err';
     msg.textContent = '提交失败：' + e.message;

@@ -18,9 +18,6 @@
 				"navigationBarTitleText": "员工预约"
 			}
 		},
-		{"path":"pages/companion/family","style":{"navigationBarTitleText":"智伴夕阳 · 家属首页"}},
-		{"path":"pages/companion/student","style":{"navigationBarTitleText":"智伴夕阳 · 学生首页"}},
-        {"path":"pages/companion/elder","style":{"navigationBarTitleText":"智伴夕阳 · 老人首页"}},
 		// #ifdef VUE3-VAPOR
 		{"path": "pages/tabBar/tab-bar"},
 		// #endif
