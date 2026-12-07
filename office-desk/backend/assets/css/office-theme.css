@@ -1,0 +1,447 @@
+/* ----------------------------------------------------------------------------
+ * 办公台 · 前台美化主题
+ * 在 Easy!Appointments 原生样式之后加载，覆盖预约页（booking）外观。
+ * ------------------------------------------------------------------------- */
+
+:root {
+  --bs-primary: #0f9d76;
+  --bs-primary-rgb: 15, 157, 118;
+  --od-bg: #f5f7f9;
+  --od-surface: #ffffff;
+  --od-line: #ecedf0;
+  --od-text: #1d2129;
+  --od-muted: #6b7280;
+  --od-radius: 16px;
+}
+
+body {
+  background: var(--od-bg) !important;
+  color: var(--od-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- 外层容器 ---------- */
+#main.container {
+  max-width: 1120px;
+}
+
+#book-appointment-wizard {
+  background: var(--od-surface) !important;
+  border: 1px solid var(--od-line);
+  border-radius: 20px !important;
+  box-shadow: 0 18px 48px rgba(16, 24, 40, 0.09) !important;
+  overflow: hidden;
+}
+
+/* ---------- 顶部 ---------- */
+#book-appointment-wizard #header {
+  background: linear-gradient(135deg, #12b98c 0%, #0d8f6b 100%) !important;
+  padding: 22px 26px !important;
+  border-radius: 0;
+}
+
+#company-name {
+  font-size: 20px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.2px;
+}
+
+#company-name img#company-logo {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  padding: 4px;
+  max-height: 52px !important;
+}
+
+#company-name .display-booking-selection {
+  margin-top: 4px;
+  font-size: 13px;
+  opacity: 0.88;
+}
+
+/* 步骤指示器 */
+#steps {
+  width: auto !important;
+}
+
+#book-appointment-wizard .book-step {
+  border-radius: 12px !important;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14) !important;
+  height: 36px !important;
+  width: 36px !important;
+  padding: 8px !important;
+  margin-top: 0 !important;
+  margin-right: 10px !important;
+  box-shadow: none !important;
+}
+
+#book-appointment-wizard .book-step strong {
+  color: rgba(255, 255, 255, 0.82) !important;
+  font-size: 13px !important;
+  font-weight: 600;
+}
+
+#book-appointment-wizard .book-step.active-step {
+  background: #fff !important;
+  border-color: #fff !important;
+  height: 42px !important;
+  width: 42px !important;
+  padding: 9px !important;
+  box-shadow: 0 8px 18px rgba(6, 60, 45, 0.22);
+}
+
+#book-appointment-wizard .book-step.active-step strong {
+  color: #0d8f6b !important;
+  font-size: 17px !important;
+}
+
+/* ---------- 内容区 ---------- */
+#book-appointment-wizard .frame-content {
+  padding: 28px 30px 10px !important;
+}
+
+#book-appointment-wizard h3,
+#book-appointment-wizard h4,
+#book-appointment-wizard .modal-title {
+  color: var(--od-text);
+  font-weight: 650;
+  letter-spacing: 0.2px;
+}
+
+#book-appointment-wizard h3 {
+  font-size: 26px !important;
+  margin-bottom: 22px !important;
+  text-align: center;
+  font-weight: 600;
+}
+
+label.form-label,
+#book-appointment-wizard label {
+  color: #3f4650;
+  font-size: 13.5px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+/* 表单控件 */
+#book-appointment-wizard .form-control,
+#book-appointment-wizard .form-select {
+  border: 1px solid #e2e6ea;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: #23282f;
+  background-color: #fff;
+  box-shadow: none;
+}
+
+#book-appointment-wizard .form-control:focus,
+#book-appointment-wizard .form-select:focus {
+  border-color: #0f9d76;
+  box-shadow: 0 0 0 3px rgba(15, 157, 118, 0.14);
+}
+
+/* ---------- 日历 ---------- */
+#book-appointment-wizard .flatpickr-calendar.inline {
+  border: 1px solid var(--od-line);
+  border-radius: 14px;
+  box-shadow: none;
+  padding: 6px;
+  width: 100%;
+  max-width: 360px;
+}
+
+#book-appointment-wizard .flatpickr-months {
+  background: transparent;
+  padding-bottom: 6px;
+}
+
+#book-appointment-wizard .flatpickr-months .flatpickr-month {
+  color: #23282f;
+  font-weight: 600;
+}
+
+#book-appointment-wizard .flatpickr-weekdays {
+  background: transparent;
+}
+
+#book-appointment-wizard span.flatpickr-weekday {
+  color: #8a9099;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+#book-appointment-wizard .flatpickr-day {
+  border-radius: 9px;
+  color: #374151;
+  font-size: 13.5px;
+}
+
+#book-appointment-wizard .flatpickr-day:hover {
+  background: #eaf8f3;
+  border-color: #eaf8f3;
+  color: #0d8f6b;
+}
+
+#book-appointment-wizard .flatpickr-day.selected,
+#book-appointment-wizard .flatpickr-day.startRange,
+#book-appointment-wizard .flatpickr-day.endRange {
+  background: #0f9d76;
+  border-color: #0f9d76;
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(15, 157, 118, 0.28);
+}
+
+#book-appointment-wizard .flatpickr-day.today {
+  border-color: #b9e6d7;
+}
+
+/* ---------- 时间段 ---------- */
+#available-hours .available-hour {
+  display: block;
+  width: 100%;
+  background: #fff;
+  border: 1px solid #e4e8ec;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  color: #374151;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  transition: all 0.15s ease;
+}
+
+#available-hours .available-hour:hover {
+  border-color: #0f9d76;
+  color: #0d8f6b;
+  background: #f3fbf8;
+  transform: translateY(-1px);
+}
+
+#available-hours .available-hour.selected-hour {
+  background: #0f9d76 !important;
+  border-color: #0f9d76 !important;
+  color: #fff !important;
+  box-shadow: 0 8px 18px rgba(15, 157, 118, 0.26);
+}
+
+/* ---------- 按钮 ---------- */
+#book-appointment-wizard .btn {
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 10px 20px;
+}
+
+#book-appointment-wizard .btn-primary {
+  background: #0f9d76;
+  border-color: #0f9d76;
+}
+
+#book-appointment-wizard .btn-primary:hover,
+#book-appointment-wizard .btn-primary:focus {
+  background: #0d8f6b;
+  border-color: #0d8f6b;
+}
+
+#book-appointment-wizard #next-button,
+#book-appointment-wizard #book-appointment-submit,
+#book-appointment-wizard .btn-dark {
+  background: #0f9d76 !important;
+  border: none !important;
+  color: #fff !important;
+  box-shadow: 0 8px 18px rgba(15, 157, 118, 0.24);
+}
+
+#book-appointment-wizard #next-button:hover,
+#book-appointment-wizard #book-appointment-submit:hover {
+  background: #0d8f6b !important;
+}
+
+/* ---------- 底部 ---------- */
+#book-appointment-wizard #frame-footer {
+  background: #fafbfc;
+  border-top: 1px solid #eef0f3 !important;
+  padding: 14px 24px !important;
+  color: #8a9099;
+}
+
+#book-appointment-wizard #frame-footer a {
+  color: #0d8f6b;
+  text-decoration: none;
+}
+
+#book-appointment-wizard #frame-footer .badge {
+  border-radius: 999px;
+  background: #eef1f4 !important;
+  color: #5b6472 !important;
+  font-weight: 500;
+  padding: 6px 12px !important;
+}
+
+#book-appointment-wizard #frame-footer .badge.bg-primary {
+  background: #0f9d76 !important;
+  color: #fff !important;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 767px) {
+  #book-appointment-wizard {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    border: none;
+  }
+
+  #book-appointment-wizard .frame-content {
+    padding: 20px 18px 6px !important;
+  }
+
+  #book-appointment-wizard h3 {
+    font-size: 21px !important;
+  }
+}
+
+/* ---------- 版式微调 ---------- */
+#main .wrapper {
+  min-height: auto !important;
+  align-items: flex-start !important;
+  padding: 48px 12px 32px !important;
+}
+
+#book-appointment-wizard h1,
+#book-appointment-wizard h2,
+#book-appointment-wizard h3,
+#book-appointment-wizard h4,
+#book-appointment-wizard h5,
+#book-appointment-wizard .modal-title {
+  font-family: inherit !important;
+  letter-spacing: 0.2px;
+}
+
+#book-appointment-wizard h3 {
+  color: #1d2129 !important;
+  font-weight: 600 !important;
+}
+
+#book-appointment-wizard .frame-content .row {
+  justify-content: center;
+}
+
+#book-appointment-wizard .frame-content .row > [class*="col"] {
+  max-width: 560px;
+}
+
+#book-appointment-wizard .footer-powered-by {
+  opacity: 0.6;
+}
+/* ---------- 高度与字体修正 ---------- */
+#main .wrapper.min-vh-100 {
+  min-height: 0 !important;
+}
+
+#book-appointment-wizard .frame-content {
+  min-height: 0 !important;
+}
+
+#book-appointment-wizard h3,
+#book-appointment-wizard h4 {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif !important;
+  font-weight: 600 !important;
+  color: #1d2129 !important;
+}
+
+#book-appointment-wizard h3 {
+  font-size: 24px !important;
+  margin: 8px 0 26px !important;
+}
+/* ---------- 步骤容器与标题 ---------- */
+#book-appointment-wizard .wizard-frame {
+  padding: 10px 26px 26px !important;
+}
+
+#book-appointment-wizard .frame-container {
+  min-height: 340px !important;
+  padding-top: 8px !important;
+}
+
+#book-appointment-wizard .frame-title {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif !important;
+  font-size: 24px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.3px;
+  color: #1d2129 !important;
+  margin: 12px 0 26px !important;
+}
+
+#book-appointment-wizard .frame-content {
+  max-width: 560px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+/* ---------- 日历排布修正 ---------- */
+#book-appointment-wizard .flatpickr-calendar.inline {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+#book-appointment-wizard .flatpickr-months {
+  margin-bottom: 6px;
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+}
+
+#book-appointment-wizard .flatpickr-weekdays {
+  height: 26px;
+  margin-bottom: 2px;
+}
+
+#book-appointment-wizard .flatpickr-innerContainer {
+  margin-top: 2px;
+}
+
+#book-appointment-wizard .flatpickr-days {
+  width: 100% !important;
+}
+
+#book-appointment-wizard .dayContainer {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+
+/* 时间段列表不要被裁切 */
+#book-appointment-wizard #available-hours {
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+#book-appointment-wizard .wizard-frame,
+#book-appointment-wizard .frame-container {
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+#book-appointment-wizard {
+  max-height: none !important;
+  height: auto !important;
+}
+/* ---------- 星期行 ---------- */
+#book-appointment-wizard .flatpickr-weekdays {
+  background: #ffffff !important;
+  height: 32px !important;
+  align-items: center;
+}
+
+#book-appointment-wizard span.flatpickr-weekday {
+  color: #8a9099 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 32px !important;
+  background: transparent !important;
+}

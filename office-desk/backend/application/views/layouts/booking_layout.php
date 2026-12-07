@@ -28,6 +28,7 @@
     ) ?>">
     <link rel="stylesheet" type="text/css" href="<?= asset_url('assets/css/general.css') ?>">
     <link rel="stylesheet" type="text/css" href="<?= asset_url('assets/css/frontend.css') ?>">
+    <link rel="stylesheet" type="text/css" href="<?= asset_url('assets/css/office-theme.css') ?>">
 
     <?php component('company_color_style', ['company_color' => vars('company_color')]); ?>
 

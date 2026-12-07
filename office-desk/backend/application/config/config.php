@@ -164,7 +164,8 @@ if ($requested_language !== null && !in_array($requested_language, $languages, t
     $requested_language = null; // Invalid language, ignore it
 }
 
-$config['language'] = $requested_language ?? ($detected_language ?? Config::LANGUAGE);
+// 前台固定使用配置的语言（默认中文），仅允许通过 ?language= 临时切换
+$config['language'] = $requested_language ?? Config::LANGUAGE;
 
 $config['language_code'] = array_search($config['language'], $languages) ?: 'en';
 
