@@ -19,9 +19,20 @@ interface WebAntdPreferencesExtension {
 export const overridesPreferences = defineOverridesPreferences({
   // overrides
   app: {
+    defaultHomePath: '/office/appointments',
     name: import.meta.env.VITE_APP_TITLE,
   },
   copyright: appCopyrightPreferences,
+  sidebar: {
+    width: 224,
+  },
+  theme: {
+    colorPrimary: 'hsl(158 84% 34%)',
+    mode: 'light',
+    radius: '0.75',
+    semiDarkHeader: false,
+    semiDarkSidebar: false,
+  },
 });
 
 export const preferencesExtension =
